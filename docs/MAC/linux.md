@@ -230,7 +230,9 @@ ln -s /path/to/target /path/to/link
 
 在finder中打开当前终端进入的文件夹`open .`
 
-open命令：打开文件夹、打开文件。
+- open -R "文件路径"：在 Finder 中定位并选中文件。
+- open "文件路径"：尝试用关联应用打开文件。
+- open "文件夹路径"：直接打开文件夹。
 
 ### cd 
 
