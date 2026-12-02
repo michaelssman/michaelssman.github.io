@@ -22,7 +22,7 @@ uname -m
 command -v omp
 ```
 
-Apple Silicon 输出 `arm64`。已有 `omp` 时先执行 `omp --version` 并确认其安装方式，避免同时使用 Homebrew、Bun 和手动二进制管理同一命令。
+已有 `omp` 时先执行 `omp --version` 并确认其安装方式，避免同时使用 Homebrew、Bun 和手动二进制管理同一命令。
 
 ### 2.2 下载并检查官方安装脚本
 
@@ -44,9 +44,9 @@ PI_INSTALL_DIR="$HOME/.local/bin" \
 "$HOME/.local/bin/omp" --version
 ```
 
+- `PI_INSTALL_DIR` 指定安装目录，安装器没有 `--prefix` 参数。
 - `--binary` 使用预编译程序，不需要额外安装 Bun 或 Rust 工具链。
 - `--ref` 固定安装版本；必须与 `--binary` 一起使用，否则安装器可能选择源码安装。
-- `PI_INSTALL_DIR` 指定安装目录，安装器没有 `--prefix` 参数。
 - 安装器从官方构建服务获取二进制及 SHA-256，校验一致后替换程序，并执行版本检查。
 
 ### 2.3 确认终端可以找到命令
@@ -56,13 +56,11 @@ command -v omp
 omp --version
 ```
 
-本机 `~/.local/bin` 已在 PATH 中，不需要修改终端配置。如果其他机器只能通过完整路径运行，则在 `~/.zprofile` 中加入一次：
+在 `~/.zprofile` 中加入一次：
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
-
-重新打开终端再检查。不要重复追加已有配置。
 
 ### 2.4 直接安装官方 Release 二进制
 
@@ -89,8 +87,6 @@ install -m 755 "$OMP_BINARY" "$HOME/.local/bin/omp"
 ```
 
 ## 3. 配置全局行为
-
-下方是本机配置内容，不要直接覆盖其他机器已有的模型或工具设置。
 
 创建目录：
 
@@ -321,12 +317,3 @@ omp config get workspace.additionalDirectories --json
 预期分别为已安装版本、全局配置目录、`write`、`true`、`3`、`1`、`false`、两个项目目录。配置命令不需要先发起模型对话。
 
 如果角色没有出现，检查启动目录、`.omp/agents/*.md` 的 frontmatter，以及被引用的职责文件是否存在。`omp agents` 没有 `list` 子命令；不要运行 `omp agents unpack` 来检查，它会写出内置角色文件。
-
-## 9. 本次操作与验证记录
-
-本节记录本机实际操作，通用步骤见前文。
-
-- 已实际启动未登录的交互终端，打开 `/agents`，确认五个角色均显示为 `project` 来源；主会话显示 `no-model`。五角色配置与职责引用还通过独立静态核对。
-- OMP 凭据库中的模型凭据数量为 0；未完成模型登录，未发送模型任务。非交互 RPC 检查需要先选定可用模型，因此本次改用本地交互角色列表验证。
-- 文档中的五角色生成脚本已在临时目录验证：能生成五个入口，再次执行会拒绝覆盖。MkDocs 严格构建通过；其他既有文档的链接提示不属于本次变更。
-- 未验证真实模型对话、子 Agent 实际派工、Figma、Java／Flutter 业务测试和真机操作。登录后按第 5 节完成首次只读验收。
