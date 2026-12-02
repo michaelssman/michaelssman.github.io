@@ -26,8 +26,6 @@ https://book.flutterchina.club/ flutter实战第二版
 
 shell就是操作系统
 
-位置：`~/.zshrc`。
-
 `vim ~/.zshrc`去编辑
 
 ```shell
@@ -52,8 +50,6 @@ export PATH=$FLUTTER:$PATH
 ➜  ~ which flutter
 /opt/flutter/bin/flutter
 ```
-
-flutter doctor是shell调用flutter
 
 ## Android studio
 
@@ -206,14 +202,25 @@ flutter upgrade --force	#更新flutter
 flutter pub cache clean	#清除依赖包，需要重新flutter pub get
 flutter clean
 flutter pub get	#安装依赖，iOS还需要pod install。
-flutter run --release	#运行在iPhone上，通过桌面图标就可以打开
+
+flutter pub outdated
 ```
 
 ```sh
 flutter pub deps	#查看项目的依赖关系树
 ```
 
+### 正式环境运行至真机
 
+```sh
+flutter run --flavor prod --release --no-resident -d "<设备ID>"
+```
 
-flutter pub outdated
+- flutter run：构建项目，把 App 安装到指定设备并启动。
+- --flavor prod：选择项目的正式环境配置，使用正式版的 Bundle Identifier。
+- --release：使用 Release 模式编译，启用发布优化。
+- --no-resident：App 启动后，终端命令自动结束，手机上的 App 继续运行。
+- -d "<设备ID>"：-d 用于指定设备，后面是 设备 ID。
+
+其中，prod 决定运行哪套环境，release 决定用什么模式编译。两者组合起来，就是把正式环境以发布模式运行到你的 iPhone 上。
 
