@@ -1,6 +1,6 @@
 # Lazygit + Delta
 
-在 Ghostty 中运行 Lazygit，可以用左侧文件树选择修改文件，在右侧查看差异，并执行暂存、提交、拉取和推送。Lazygit 提供交互界面与 Git 操作，Delta 负责差异高亮。
+Lazygit 提供交互界面与 Git 操作，Delta 负责差异高亮。
 
 ## 1. 安装
 

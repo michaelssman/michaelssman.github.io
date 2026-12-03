@@ -244,7 +244,7 @@ herdr worktree open \
 
 需要新建 worktree 时可用 `Ctrl+b → Shift+g` 打开 Herdr 新建界面。
 
-### 4.4 通过命令关闭工作区
+### 4.4 关闭工作区
 
 先在 Shell 中查询工作区，核对 ID 和项目名称：
 
@@ -306,7 +306,7 @@ herdr integration status
 
 Skill 是操作说明：主 Agent 读取后，可以通过 CLI 创建面板、启动另一个 harness、传递任务、等待状态变化并读取结果。
 
-适合的分工包括：规划 → 实现 → 评审；让另一种模型给第二意见；在旁边运行测试或开发服务器。每个 Agent 都在可见的终端会话中，用户可以切过去检查进度。视频还展示通过 CLI 在面板间传递消息，子任务完成后通知协调者继续；这需要委派流程显式安排消息与等待，不是任意 Agent 完成都会自动唤醒其他 Agent。Herdr 提供控制与通信能力，任务拆分和最终验收仍由主 Agent 和用户决定。
+适合的分工包括：规划 → 实现 → 评审；让另一种模型给第二意见；在旁边运行测试或开发服务器。视频还展示通过 CLI 在面板间传递消息，子任务完成后通知协调者继续；这需要委派流程显式安排消息与等待，不是任意 Agent 完成都会自动唤醒其他 Agent。Herdr 提供控制与通信能力，任务拆分和最终验收仍由主 Agent 和用户决定。
 
 ### 6.1 安装与更新
 
@@ -319,9 +319,9 @@ mkdir -p "$HOME/.codex/skills/herdr"
 herdr --skill > "$HOME/.codex/skills/herdr/SKILL.md"
 ```
 
-作者的通用安装方法为 `npx skills add herdrdev/herdr --skill herdr -g`。本机采用 0.9.5 配套内容，避免仓库最新技能与已安装 CLI 不一致。[官方技能说明](https://herdr.dev/tui/docs/agent-skill/)
+作者的通用安装方法为 `npx skills add herdrdev/herdr --skill herdr -g`。
 
-Integration、Skill、Plugin 三者独立：集成负责会话关联，技能教 Agent 操作 Herdr，插件给 Herdr 增加自动命名等功能。装了其中一项不等于另外两项也安装了。
+Integration、Skill、Plugin 三者独立：集成负责会话关联，技能教 Agent 操作 Herdr，插件给 Herdr 增加自动命名等功能。
 
 ### 6.2 可直接交给 Agent 的描述
 
@@ -334,7 +334,7 @@ Integration、Skill、Plugin 三者独立：集成负责会话关联，技能教
 遇到需要授权的操作先汇报；不要关闭现有面板或停止 Herdr Server。
 ```
 
-实际开发时给清楚的任务范围、文件归属和验收标准。先用一个开发 Agent + 一个只读评审 Agent 熟悉流程，再增加并发；不要无目的同时启动许多会话。跨 harness 使用需要相应工具已经安装、登录并具有可用额度。每种需要主动操作 Herdr 的 harness 也必须加载该技能。本机 OMP 的 `skills.enableCodexUser = true`，复用 `~/.codex/skills/herdr`，不再重复安装同名副本。
+实际开发时给清楚的任务范围、文件归属和验收标准。先用一个开发 Agent + 一个只读评审 Agent 熟悉流程，再增加并发。每种需要主动操作 Herdr 的 harness 也必须加载该技能。本机 OMP 的 `skills.enableCodexUser = true`，复用 `~/.codex/skills/herdr`，不再重复安装同名副本。
 
 ### 6.3 理解底层命令
 
@@ -358,7 +358,7 @@ herdr agent prompt reviewer "只审核当前 Git diff，不修改文件。" --wa
 herdr agent read reviewer --source recent-unwrapped --lines 120
 ```
 
-Pane 命令控制普通终端，例如测试与开发服务器；Agent 命令还会检查智能体身份和工作状态。`--no-focus` 保留用户焦点，`--wait` 等待 idle、done 或 blocked；后两种情况的含义要结合实际输出判断。不得关闭自己未创建的面板，也不得把停止 Server 当作委派结束后的清理步骤。
+Pane 命令控制普通终端，例如测试与开发服务器；Agent 命令还会检查智能体身份和工作状态。`--no-focus` 保留用户焦点，`--wait` 等待 idle、done 或 blocked；后两种情况的含义要结合实际输出判断。
 
 ## 7. Auto Title 自动命名
 
@@ -373,8 +373,6 @@ mkdir -p "$HOME/.config/herdr-auto-title"
 ```dotenv
 HERDR_AUTO_TITLE_SESSION_ONLY=true
 ```
-
-作者指南还安装 Go；当前 Auto Title 稳定版在 Apple Silicon 上优先下载预编译程序，只有源码构建路径才需要 Go。本次已安装 Go，今后单纯复用稳定版插件不必额外安装它。[Auto Title 安装说明](https://github.com/kryptamine/herdr-auto-title#install)
 
 再安装稳定分支并启动插件：
 
@@ -399,7 +397,7 @@ herdr plugin action invoke herdr.auto-title.restart
 herdr plugin list
 ```
 
-`plugin link` 不运行构建命令，因此必须先放好已校验的可执行程序。本次程序 SHA-256 为 `52926392defee3e27a2d9aa84a274737064a8018c2a9dc2ae66c8cf02db3d60b`。来源为[官方 0.22.2 Release](https://github.com/kryptamine/herdr-auto-title/releases/tag/v0.22.2)及[该版本源码](https://github.com/kryptamine/herdr-auto-title/tree/v0.22.2)，没有修改插件逻辑或系统 DNS/hosts，也没有永久改变 Git 网络设置。[Herdr install / link 区别](https://herdr.dev/tui/docs/plugins/#install-and-link)
+`plugin link` 不运行构建命令，因此必须先放好已校验的可执行程序。
 
 此模式只镜像 Agent 已有的会话名称，没有可用名称时保留现状，保护原来的手工命名。普通 Shell 不会自动改成目录或进程名称；这与作者默认模式不同。`prompt_new_tab_name = false` 省去新建标签时的命名弹窗；手工重命名仍可以使用。
 
@@ -412,8 +410,6 @@ herdr plugin action invoke herdr.auto-title.restart
 ```
 
 转为托管安装后，未来才使用 `herdr plugin update herdr.auto-title`，随后执行 restart。若安装失败，重新 `plugin link` 上面的已有目录即可恢复注册。停用时执行 `herdr plugin disable herdr.auto-title`；它不删除源码和配置。
-
-不要为重启插件运行 `herdr server stop`。[插件配置及名称保护说明](https://github.com/kryptamine/herdr-auto-title#configuration)
 
 ## 8. 离开、关闭、恢复与升级
 
@@ -428,8 +424,6 @@ herdr plugin action invoke herdr.auto-title.restart
 | 停止命令指向的 Server | `herdr server stop` | 结束该服务管理的全部面板进程 |
 | 停止命名会话 | `herdr session stop app` | 结束 app 会话中的面板进程 |
 
-`herdr server stop` 按命令继承的会话环境路由，不跟随用户当前聚焦的界面；外部普通 Shell 默认指向 `default`，Herdr 面板内则继承该面板的会话。要操作指定命名会话，使用显式的 `herdr session stop app`。
-
 Mac 重启会结束原进程。Herdr 默认启用 Agent 会话恢复，依赖有效的集成记录与 Agent 自身会话；它是新进程恢复对话，不是旧进程继续运行。无法恢复时回到相应目录的新 Shell。实验性 pane history 只是保存屏幕内容，可能保存敏感终端输出，本机没有开启。[会话恢复说明](https://herdr.dev/tui/docs/session-state/)
 
 Homebrew 安装由 Homebrew 升级：
@@ -441,26 +435,15 @@ herdr status
 herdr integration status
 ```
 
-兼容的旧 Server 可以继续工作；不要为了应用外观设置停止它。确需更换服务端时，在全部任务结束后才考虑停止和重启。`herdr update --handoff` 是另一种安装路径的实验功能，不适用于本机 Homebrew 安装。[TUI 安装与升级](https://herdr.dev/tui/docs/install/)
-
 若以后使用远程服务器，可在普通终端运行 `herdr --remote 你的SSH别名`，此时界面在本机，面板进程在远端。先确认普通 SSH 能登录；本机这次没有配置远程机器。[SSH 与持久化](https://herdr.dev/tui/docs/persistence-remote/)
 
 ## 9. 配置记录与排查
 
-2026-11-14 配置时，修改前已备份到 `~/.local/state/herdr-setup/20261114-010133`。备份只保存在本机；仓库中只保存操作说明。
-
-- Herdr 配置校验与热重载通过。
-- Codex Herdr skill 与本机二进制输出一致，OMP 复用 Codex 用户技能；`herdr agent list` 查询成功。
-- Auto Title 0.22.2 已完成官方发布文件校验、本地插件注册并运行；restart 返回成功且后台进程存在。保留已有名称的配置已写入。更新方式见第 7 节。
-
-日常开始工作：在终端运行 `herdr` → `Cmd+K` 找项目 → 新建标签 → 确认项目目录 → 运行 `codex` 或 `omp`。Herdr 中的代码浏览和 Git 审核操作见 [Neovim](Neovim.md) 与 [Lazygit](lazygit.md)。
+日常开始工作：在终端运行 `herdr` → `Cmd+K` 找项目 → 新建标签 → 确认项目目录 → 运行 `codex` 或 `omp`。
 
 | 现象 | 检查方法 |
 | --- | --- |
-| `Cmd+T` 仍创建外层终端标签 | 检查终端是否已放行快捷键；Ghostty 的操作见 [快捷键设置](Ghostty.md#herdr-keybindings) |
 | Herdr 颜色或快捷键还是旧的 | `herdr config check`，然后 `Ctrl+b → Shift+r` |
-| 自动命名没有变化 | 是否启用插件、会话是否有可用名称；手工名称和普通 Shell 在保护模式下会保留 |
-| 更新二进制后服务行为没变 | `herdr status` 比较 client/server，先评估任务再决定是否重启 |
 
 查看配置与备份目录：
 
@@ -468,5 +451,3 @@ herdr integration status
 open "$HOME/.config/herdr"
 open "$HOME/.local/state/herdr-setup"
 ```
-
-恢复时选择本次日期对应的备份，先比较当前文件，避免覆盖之后的新改动；恢复 Herdr 配置后重新校验并重载。不要把整个旧 Codex 配置不加比较地覆盖回去。

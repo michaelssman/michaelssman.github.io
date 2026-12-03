@@ -1,8 +1,6 @@
 # Ghostty：终端配置与快捷键
 
-Ghostty 是 macOS 上用来运行 Shell 和终端程序的应用。本文介绍安装、备份、配置和重载步骤。工作区和 Agent 管理见 [Herdr](Herdr.md)。
-
-相关视频演示位于 [Herdr 完整指南的 04:03](https://www.youtube.com/watch?v=Shqtk_2Jd3c&t=243s)。
+Ghostty 是 macOS 上用来运行 Shell 和终端程序的应用。本文介绍安装、备份、配置和重载步骤。
 
 ## 1. 安装与配置文件
 
@@ -83,9 +81,7 @@ palette = 15=#BEBEC1
 ghostty +validate-config
 ```
 
-校验通过后，在 Ghostty 中按 **`Cmd+Shift+,`**（Command、Shift 和逗号）重载配置。
-
-如果修改没有生效，按 `Cmd+,` 确认打开的是刚才编辑的文件。
+校验通过后，在 Ghostty 中按 **`Cmd+Shift+,`**重载配置。
 
 ## 5. 可选：全局唤起快速终端
 
