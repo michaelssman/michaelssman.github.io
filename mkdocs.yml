@@ -484,6 +484,7 @@ nav:
     - MAC/搭建网站.md
     - MAC/使用hdiutil加密文件.md
     - MAC/软件安装.md
+    - MAC/远程访问Mac桌面.md
   - README.md
   - python:
     - Bugly符号表上传工具:
