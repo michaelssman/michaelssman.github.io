@@ -332,6 +332,7 @@ nav:
     - 计算机网络/XMPP.md
     - 计算机网络/SSH.md
     - 计算机网络/抓包.md
+    - 计算机网络/EasyTier 私有中转节点.md
   - 设计模式:
     - 设计模式/README.md
     - 创建型模式:
@@ -484,7 +485,6 @@ nav:
     - MAC/搭建网站.md
     - MAC/使用hdiutil加密文件.md
     - MAC/软件安装.md
-    - MAC/远程访问Mac桌面.md
   - README.md
   - python:
     - Bugly符号表上传工具:
