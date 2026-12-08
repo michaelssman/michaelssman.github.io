@@ -155,18 +155,6 @@ Running Gradle task 'assembleDebug'
 
 Engine revision：引擎版本
 
-## Windows
-
-下载java，打开终端输入java，如果出现java命令用法则说明安装成功。
-
-去flutter官网下载安装flutter的sdk，bin目录是flutter的运行目录，flutter_console是运行flutter
-
-### 配置环境变量
-
-系统属性--高级系统设置--环境变量--系统变量--双击Path--新建--把flutter的bin路径复制进来`"C:\Users\micha\hhsoftware\flutter\bin\"`
-
-打开终端--flutter doctor
-
 ## 强制退出AS
 
 AS强退，为了保存数据，有一个缓存机制，会lock运行环境。需要删除缓存文件：`/fluter/bin/cache/lockfile`。
@@ -187,12 +175,6 @@ void main() {
 
 iOS控件==flutter widget，flutter万物皆Widget组件，iOS在window上创建视图，flutter上runApp(里面创建控件)，创建了控件就会在屏幕上显示。
 
-## 去除警告
-
-```
-// ignore_for_file: avoid_print
-```
-
 ## Flutter 命令
 
 ```sh
@@ -210,17 +192,23 @@ flutter pub outdated
 flutter pub deps	#查看项目的依赖关系树
 ```
 
-### 正式环境运行至真机
+### 正式环境运行至iPhone
 
 ```sh
 flutter run --flavor prod --release --no-resident -d "<设备ID>"
 ```
 
 - flutter run：构建项目，把 App 安装到指定设备并启动。
-- --flavor prod：选择项目的正式环境配置，使用正式版的 Bundle Identifier。
-- --release：使用 Release 模式编译，启用发布优化。
+- --flavor prod：选择项目的prod **正式环境**配置，使用正式版的 Bundle Identifier。
+- --release：使用 Release **发布模式**编译，启用发布优化。
 - --no-resident：App 启动后，终端命令自动结束，手机上的 App 继续运行。
-- -d "<设备ID>"：-d 用于指定设备，后面是 设备 ID。
+- -d "<设备ID>"：-d 用于指定设备。
 
-其中，prod 决定运行哪套环境，release 决定用什么模式编译。两者组合起来，就是把正式环境以发布模式运行到你的 iPhone 上。
+### 打包 Android apk
+
+```sh
+cd "/Users/michael/Documents/flutter_demo/flutter_01" && \
+  flutter build apk --flavor prod --release && \
+  open -R "build/app/outputs/flutter-apk/app-prod-release.apk"
+```
 
