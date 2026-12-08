@@ -95,10 +95,3 @@ App ID、App Key 仅在运行时输入，不永久保存，不写入结果或配
 | 缺少官方上传工具 | 从 Bugly 获取官方符号上传工具，放入脚本目录、脚本目录的 `tools/` 或 `~/Downloads`，也可通过 `--tool` 指定 ZIP/JAR |
 | 网络失败或返回失败 | 查看脱敏结果中的错误，确认网络和该 App 的 App ID、App Key，再重新选择失败的归档上传 |
 | 工具成功但网页未核实 | 保留脱敏结果，在 Bugly 对照 App、版本、UUID 完成人工核验后再确认交付完成 |
-
-打开说明或在 Finder 中定位工具：
-
-```sh
-open "/Users/michael/Desktop/Bugly符号表上传工具/README.md"
-open -R "/Users/michael/Desktop/Bugly符号表上传工具/bugly_upload.py"
-```

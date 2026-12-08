@@ -22,8 +22,6 @@ delta --version
    lazygit --print-config-dir
    ```
 
-   本机 macOS 使用 `~/Library/Application Support/lazygit/config.yml`。
-
 2. 创建或打开该目录中的 `config.yml`：
 
    ```bash
@@ -50,18 +48,18 @@ delta --version
        - command: delta --{{colorScheme}} --paging=never
    ```
 
+   - `language: zh-CN` 使用简体中文。
    - `screenMode: normal` 使用常规布局，左侧保留状态、文件、分支、提交等面板，右侧显示差异；`sidePanelWidth: 0.25` 将左侧默认宽度设为约 25%，右侧约 75%。
    - `showFileTree` 启用目录树。
    - `mouseEvents` 启用鼠标操作。
    - `showCommandLog: false` 隐藏命令日志区域。
-   - `language: zh-CN` 使用简体中文；`{{colorScheme}}` 让 Delta 跟随终端深浅主题。
+   - `{{colorScheme}}` 让 Delta 跟随终端深浅主题。
    - `--paging=never` 关闭 Delta 自身分页，由 Lazygit 管理滚动与按键。Lazygit 内不使用 Delta 的 `n`、`N` 区块导航。
 
 ### 调整左右宽度（不等宽）
 
 - 保持 `screenMode: normal`。切换到 `half` 且 `enlargedSideViewLocation: left` 时，只显示当前侧面板及其内容，并强制左右等宽，`sidePanelWidth` 不生效。
 - `+` / `_` 只切换 `normal`、`half`、`full` 布局，不能连续调整宽度。
-- 当右侧并排显示已暂存和未暂存两个差异面板时，Lazygit 会自动调整比例，左侧可能小于设定宽度。
 
 宽度行为依据 [v0.66.2 布局实现](https://github.com/jesseduffield/lazygit/blob/v0.66.2/pkg/gui/controllers/helpers/window_arrangement_helper.go#L241-L268)及[鼠标处理实现](https://github.com/jesseduffield/lazygit/blob/v0.66.2/pkg/gocui/gui.go#L1654-L1789)。
 

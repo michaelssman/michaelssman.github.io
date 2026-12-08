@@ -82,7 +82,7 @@ herdr
 
 文件：`~/.config/herdr/config.toml`。
 
-Herdr 使用 `config.toml` 管理主题、侧栏、快捷键和行为。可以向 Agent 描述需要的效果，让它结合官方配置文档修改，但仍要校验配置。
+Herdr 使用 `config.toml` 管理主题、侧栏、快捷键和行为。可以向 Agent 描述需要的效果，让它结合官方配置文档修改。
 
 ```toml
 # 本机配置已完成，直接进入工作区。
@@ -219,7 +219,7 @@ herdr --session app
 herdr session attach app
 ```
 
-可以让 `app` 会话管理后端、移动端等有关联的工作区，也可以继续使用目前的默认会话。创建新 Session 不会自动搬走旧 Session 中的工作区和进程；本次保留现有组织方式，没有新建重复项目。
+可以让 `app` 会话管理后端、移动端等有关联的工作区，也可以继续使用目前的默认会话。创建新 Session 不会自动搬走旧 Session 中的工作区和进程。
 
 ### 4.3 添加已有 Git worktree
 
