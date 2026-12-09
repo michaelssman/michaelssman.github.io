@@ -16,9 +16,8 @@ https://book.flutterchina.club/ flutter实战第二版
 
 ## flutter安装
 
-可以放到家目录里：只能自己访问。
-
-可以放到根目录`/opt`下：不同用户都可以访问，但是有权限问题, 不能用命令直接升级, 需要重新下载解压安装。
+- 放到家目录里：只能自己访问。
+- 放到根目录`/opt`下：不同用户都可以访问，但是有权限问题, 不能用命令直接升级, 需要重新下载解压安装。
 
 ## 环境配置
 
@@ -184,31 +183,6 @@ flutter upgrade --force	#更新flutter
 flutter pub cache clean	#清除依赖包，需要重新flutter pub get
 flutter clean
 flutter pub get	#安装依赖，iOS还需要pod install。
-
+flutter pub deps	#查看项目的依赖关系树
 flutter pub outdated
 ```
-
-```sh
-flutter pub deps	#查看项目的依赖关系树
-```
-
-### 正式环境运行至iPhone
-
-```sh
-flutter run --flavor prod --release --no-resident -d "<设备ID>"
-```
-
-- flutter run：构建项目，把 App 安装到指定设备并启动。
-- --flavor prod：选择项目的prod **正式环境**配置，使用正式版的 Bundle Identifier。
-- --release：使用 Release **发布模式**编译，启用发布优化。
-- --no-resident：App 启动后，终端命令自动结束，手机上的 App 继续运行。
-- -d "<设备ID>"：-d 用于指定设备。
-
-### 打包 Android apk
-
-```sh
-cd "/Users/michael/Documents/flutter_demo/flutter_01" && \
-  flutter build apk --flavor prod --release && \
-  open -R "build/app/outputs/flutter-apk/app-prod-release.apk"
-```
-
