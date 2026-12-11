@@ -142,7 +142,7 @@ META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
 com.hh.common.exception.ServletExceptionAutoConfiguration
 ```
 
-文件 Starter 中则包含 `com.hhjava.www.config.MinIOConfig`。Boot 通过 imports 发现候选，再判断条件；自动配置类不依赖组件扫描，其默认实现应通过明确的 Bean 或 Import 装配。[Spring Boot 自定义自动配置文档](https://docs.spring.io/spring-boot/3.3/reference/features/developing-auto-configuration.html)
+文件 Starter 中则包含 `com.hhjava.storage.config.MinIOConfig`。Boot 通过 imports 发现候选，再判断条件；自动配置类不依赖组件扫描，其默认实现应通过明确的 Bean 或 Import 装配。[Spring Boot 自定义自动配置文档](https://docs.spring.io/spring-boot/3.3/reference/features/developing-auto-configuration.html)
 
 **只在一个类上加 `@AutoConfiguration`，不等于 Boot 会扫描所有依赖并自动找到它。** 应用需要启用自动配置（通常由启动类的 `@SpringBootApplication` 包含的 `@EnableAutoConfiguration` 完成），组件还需要在上述清单中登记候选类。候选不等于必然生效，排除规则和条件仍会影响加载。
 
@@ -615,7 +615,7 @@ false **不等于取消 Bean 管理，也不等于把 Bean 改成多例**。它�
 | --- | --- |
 | `hhjava-service/hhjava-user/src/main/java/com/hh/security/WebSecurityConfig.java` | 用普通 Configuration 配置 user 自身的编码器、认证 Provider、安全链等 Bean |
 | `hhjava-common/src/main/java/com/hh/common/exception/ServletExceptionAutoConfiguration.java` | 用 AutoConfiguration 按应用类型和已有 Bean 条件提供公共异常处理器，流程见第 6 节 |
-| `hhjava-basic/hhjava-file-starter/src/main/java/com/hhjava/www/config/MinIOConfig.java` | 按条件创建 MinioClient 和 FileStorageService，后者通过方法参数取得客户端 |
+| `hhjava-basic/hhjava-file-starter/src/main/java/com/hhjava/storage/config/MinIOConfig.java` | 按条件创建 MinioClient 和 FileStorageService，后者通过方法参数取得客户端 |
 
 MinIO 的条件注解检查运行时类是否可用、配置属性是否匹配，Bean 方法才负责绑定参数后的对象构建。`@ConditionalOnProperty(prefix="minio", name="endpoint")` 默认要求属性存在且值不是 false，并不负责校验地址可达；自动配置不会替你安装 MinIO、创建云服务器或生成真实访问密钥。
 
