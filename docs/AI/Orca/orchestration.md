@@ -1,4 +1,4 @@
-# Orca CLI 多智能体编排（Orchestration）中文译文
+# Orca CLI 多智能体编排（Orchestration）
 
 - 原文：[Orchestration — Orca Docs](https://www.onorca.dev/docs/cli/orchestration)
 - 翻译日期：2026-11-10
@@ -8,12 +8,6 @@
 Orchestration 是 Orca 中用于多智能体协作的结构化管理层，包含以下组成部分：**Run（命名空间＋协调者收件箱）、Task（任务）、Dispatch（派发记录）、受监督的 worker（执行智能体）、消息，以及决策关卡。**
 
 当你需要明确任务归属、跟踪完成情况，或者构建 DAG（有向无环图）时，可以使用它。如果只是向智能体发送一次性提示，使用 `orca terminal send` 即可。如果希望完全移交任务负责权，且不再进行监督，则使用 `orca-cli` 技能中的 worktree／terminal 命令。
-
-> **实验性功能**
->
-> 使用这些命令之前，需要在 **Settings → Experimental（设置 → 实验性功能）** 中启用编排功能。实验性的 Orchestration 面板及其开关目前暂不可用。
->
-> CLI 会与正在运行的 Orca 运行时通信，因此应先确保 `orca status --json` 能够成功执行。
 
 worker 可以继续启动辅助 worker，嵌套层数受设置中的 **Nested worker depth（worker 嵌套深度）** 限制。默认值为 **4**；之前设为 **1** 的配置会自动调整为 **4** 一次，之后用户自行选择的值会被保留。停止一个 worker 时，也会停止它启动的辅助 worker。
 
