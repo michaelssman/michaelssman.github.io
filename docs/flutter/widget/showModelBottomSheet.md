@@ -1,6 +1,6 @@
-# showModelBottomSheet
+# showModalBottomSheet
 
-showModelBottomSheet 方法用于弹出底部弹窗。
+showModalBottomSheet 方法用于弹出底部弹窗。
 
 ```dart
 Future<T?> showModalBottomSheet<T>({
@@ -12,7 +12,7 @@ Future<T?> showModalBottomSheet<T>({
   Clip? clipBehavior,
   BoxConstraints? constraints,
   Color? barrierColor,
-  bool isScrollControlled = false,//当true时，则是全屏弹窗，默认是false
+  bool isScrollControlled = false, // true 时解除默认的最大高度比例限制
   bool useRootNavigator = false,
   bool isDismissible = true,
   bool enableDrag = true,
@@ -61,6 +61,12 @@ Future<int> _showBasicModalBottomSheet(context, List<String> options) async {
 - 弹窗的组件构建的 `builder` 方法，这里可以返回自己自定义的组件。
 - 在列表的元素的选中点击事件 `onTap` 方法中，需要使用 `Navigator`的 `pop` 方法返回上一个页面，这里可以携带选中的下标（或其他值）返回，上一个页面可以使用 `await` 的方式接收对应返回的结果。
 - 点击蒙层也可以消失，这时候实际调用的方法是 `Navigator.of(context).pop()`。因为没有携带参数，所以接收的结果是 `null`，需要特殊处理一下。
+
+## 让选项较少的弹窗贴合内容
+
+`isScrollControlled` 控制路由给出的最大高度，最终高度由内容布局决定。默认上限为可用高度的 9/16。短列表若仍占据大半屏，先检查弹窗内是否嵌套了会撑满高度的 `Scaffold` 或 `Expanded`。[Flutter 弹窗高度约束](https://api.flutter.dev/flutter/material/ModalBottomSheetRoute/scrollControlDisabledMaxHeightRatio.html)
+
+固定标题和少量网格选项可放进 `Column(mainAxisSize: MainAxisSize.min)`。将 `GridView(shrinkWrap: true)` 放在 `Flexible` 中，选项少时网格按行收紧，横屏高度不足时网格可滚动。用 `SafeArea(top: false, minimum: const EdgeInsets.only(bottom: 8))` 包住弹窗，底部间距自动取 8dp 与系统安全区的较大值。[SafeArea.minimum](https://api.flutter.dev/flutter/widgets/SafeArea/minimum.html)
 
 ## 自定义底部弹窗
 
