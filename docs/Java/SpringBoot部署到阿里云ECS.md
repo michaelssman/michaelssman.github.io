@@ -2,7 +2,7 @@
 
 本文配合 hhjava 的 `scripts/ecs/` 模板部署到 `47.120.56.43`。这是单机个人联调方案：沿用 `app` 数据库及账号、Nacos 的 `dev` Namespace / `hhjava` Group 和已有 OAuth 服务客户端秘密，并非生产隔离环境。正式业务还需分库、独立配置环境、分离迁移与运行账号并完善限流、监控和备份。
 
-教程对应当前 Spring Boot 4 / Spring Cloud Gateway 5 代码，配套库以项目根 POM 和[依赖与 API 维护说明](https://github.com/michaelssman/java_demo/blob/main/hhjava/docs/dependencies.md)为准；升级 Java SDK 不会同时升级 MySQL、Nacos 或 MinIO 服务端。本文说明怎么部署，不代表这些步骤已在服务器执行；实际发布结果见[ECS 发布记录](https://github.com/michaelssman/java_demo/blob/main/hhjava/docs/deployment.md)。网页反映已推送版本，本地尚未推送时以同名项目文档为准。
+教程对应当前 Spring Boot 4 / Spring Cloud Gateway 5 代码，配套库以项目根 POM 和[依赖与 API 维护说明](https://github.com/michaelssman/java_demo/blob/main/hhjava/docs/dependencies.md)为准；升级 Java SDK 不会同时升级 MySQL、Nacos 或 MinIO 服务端。本文说明怎么部署，不代表这些步骤已在服务器执行；项目发布步骤见[ECS 发布指南](https://github.com/michaelssman/java_demo/blob/main/hhjava/docs/ecs-release.md)。网页反映已推送版本，本地尚未推送时以同名项目文档为准。
 
 只想连接 App，先看第 8.2、8.3 节；以后更新代码，看第 8.4 节；首次搭建服务器，再从第 3 节按顺序操作。
 
