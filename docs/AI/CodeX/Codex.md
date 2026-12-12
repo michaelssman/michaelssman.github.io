@@ -372,12 +372,6 @@ Codex 的安全模型由两层共同组成：
 
 默认本地工作通常是 `workspace-write` + `on-request`。官方称 Full access 对应 `sandbox_mode = "danger-full-access"` 和 `approval_policy = "never"`，不要在真实项目里随手开启。
 
-### 5.3 平台差异
-
-- macOS 使用系统内置 Seatbelt 沙箱，通常开箱即用。
-- Windows 原生 PowerShell 使用 Windows sandbox；WSL2 使用 Linux 沙箱实现。
-- Linux / WSL2 建议安装 `bubblewrap`，如 Ubuntu/Debian 使用 `sudo apt install bubblewrap`。
-
 ---
 
 ## 6. AGENTS.md 项目指令
