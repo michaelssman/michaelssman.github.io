@@ -18,15 +18,6 @@ Hooks 适合处理需要实时执行的工作，例如：
 - 智能体准备结束时检查验证结果和未完成项。
 - 记录审计信息或发送通知。
 
-它与其他机制的职责不同：
-
-| 机制 | 主要用途 | 触发方式 |
-| --- | --- | --- |
-| `CLAUDE.md` / `AGENTS.md` | 长期稳定的项目规范和背景知识 | 会话加载时读取 |
-| Skill | 可复用的专项工作流 | 用户或智能体调用 |
-| Agent Hook | 智能体生命周期中的检查、拦截和自动化 | 指定事件自动触发 |
-| Git Hook | `commit`、`push` 等 Git 生命周期检查 | Git 操作自动触发 |
-
 Agent Hook 与 `.git/hooks/`、`.githooks/` 中的 Git Hook 不是一回事。提交前必须执行的仓库级校验，仍应优先放在 Git `pre-commit` Hook 或 CI 中。
 
 ## 2. 能否写成 Claude Code 和 Codex CLI 通用 Hook
@@ -406,21 +397,11 @@ printf '%s\n' '{"hook_event_name":"Stop","stop_hook_active":false,"last_assistan
 
 ## 10. 安全与维护原则
 
-1. `command` Hook 以当前用户权限执行，启用第三方 Hook 前必须审查源码。
-2. 不在配置、脚本或日志中硬编码 Token、密码、私钥和 Cookie。
-3. 对工具输入、路径和命令进行校验，Shell 变量使用双引号。
-4. 项目应提交 Hook 脚本，并注明 `jq`、Node.js 或格式化工具等依赖。
-5. 多个匹配 Hook 可能并行执行，脚本应幂等，不依赖固定顺序。
-6. 不把超时、异常或异步执行当成拒绝结果。
-7. Agent Hook 不能替代操作系统权限、客户端沙箱、Git Hook、代码评审和 CI。
-8. 不受信任的仓库可能携带恶意 Hook；加载项目前先检查 `.claude/`、`.codex/` 和脚本目录。
-9. 事件、字段和 Handler 支持范围可能随版本变化，升级后应重新验证关键门禁。
-
-## 11. 参考资料
-
-- [Claude Code 官方文档：Hooks reference](https://code.claude.com/docs/en/hooks)
-- [Claude Code 官方文档：Automate workflows with hooks](https://code.claude.com/docs/en/hooks-guide)
-- [Claude Code 官方文档：Settings](https://code.claude.com/docs/en/settings)
-- [Codex 官方文档：Hooks](https://learn.chatgpt.com/docs/hooks)
-- [Codex 官方文档：Configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
-- [MCP](MCP.md)
+1. 不在配置、脚本或日志中硬编码 Token、密码、私钥和 Cookie。
+2. 对工具输入、路径和命令进行校验，Shell 变量使用双引号。
+3. 项目应提交 Hook 脚本，并注明 `jq`、Node.js 或格式化工具等依赖。
+4. 多个匹配 Hook 可能并行执行，脚本应幂等，不依赖固定顺序。
+5. 不把超时、异常或异步执行当成拒绝结果。
+6. Agent Hook 不能替代操作系统权限、客户端沙箱、Git Hook、代码评审和 CI。
+7. 不受信任的仓库可能携带恶意 Hook；加载项目前先检查 `.claude/`、`.codex/` 和脚本目录。
+8. 事件、字段和 Handler 支持范围可能随版本变化，升级后应重新验证关键门禁。
