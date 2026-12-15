@@ -12,8 +12,6 @@ lazygit --version
 delta --version
 ```
 
-更新时运行 `brew update`，再运行 `brew upgrade lazygit git-delta`。
-
 ## 2. 配置左侧文件树与右侧差异
 
 1. 找到 Lazygit 实际使用的配置目录：
@@ -42,7 +40,7 @@ delta --version
      showFileTree: true
      mouseEvents: true
      showCommandLog: false
-
+   
    git:
      diffRenderers:
        - command: delta --{{colorScheme}} --paging=never
