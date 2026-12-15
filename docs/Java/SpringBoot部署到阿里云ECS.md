@@ -417,21 +417,21 @@ App 访问的 IP 必须与证书中的 IP 对应。公网 IP 变化时，证书�
 
 1. **验证与签发**：Certbot 使用 `standalone` 模式临时监听 TCP 80，让证书机构通过 HTTP-01 验证对该 IP 的控制权。80 不能被其他进程占用，ECS 安全组和系统防火墙也必须允许验证连接。
 2. **安装使用**：正式签发后，让 gateway 加载证书链及配套私钥。测试环境签发的 staging 证书不被手机正常信任，不能作为交付证书。
-3. **自动续期**：systemd timer 定期运行续期检查；成功取得新证书后，deploy-hook 更新 gateway 使用的文件并触发其加载。只更新磁盘证书而不更新服务内存中的证书，不算完成。
+3. **自动续期**：systemd 定时器定期运行 `certbot renew`。命令成功也可能只是本次无需续期。
 
 支持 IP 参数的 Certbot 版本和插件须核实；官方说明 `--ip-address` 从 5.3 起提供，教程执行时使用经过验证的支持版本。standalone 可以不安装 Nginx。[Let's Encrypt 的 Certbot IP 证书指南](https://letsencrypt.org/2026/03/11/shorter-certs-certbot.html)
 
 这里的 80 仅用于 ACME 验证，不提供明文登录；App 永远使用 443 HTTPS。安全组持续允许所选验证方式的必要流量，避免首次成功后关闭 80 导致后续续期失效。SSH 只允许管理来源，8080、MySQL 和 Nacos 不作为本流程的新公网入口。
 
-### 7.4 怎样才算自动续期验收通过
+### 7.4 证书续期钩子（deploy-hook）
 
-- 正式证书的 IP 标识、证书链和有效期正确，外部客户端无需关闭证书校验。
-- timer 已启用，能看到下一次执行安排；验证服务和部署钩子的日志无错误。
-- 完成续期演练；注意普通 `--dry-run` 默认不运行 deploy-hook，须按所用 Certbot 版本明确验证钩子。
-- 从外部重新建立 TLS 连接，确认 gateway 实际使用的证书和预期一致。
-- 监控续期失败及对外证书到期，不能只看定时器“运行成功”。
+**续期只更新证书文件，网关可能仍在用旧证书。** [Certbot 的 `--deploy-hook`](https://eff-certbot.readthedocs.io/en/stable/using.html#renewing-certificates) 指定续签成功后执行的脚本，负责让新证书生效。
 
-`certbot renew` 返回成功也可能只是“本次无需续期”。成功后才执行的 deploy-hook、磁盘证书和对外 TLS 证书应分别检查。[Certbot 续期与部署钩子说明](https://eff-certbot.readthedocs.io/en/stable/using.html#renewing-certificates)
+1. **避免冲突**：钩子与应用发布共用 `/run/lock/hhjava-deploy.lock`。拿不到锁就退出，不切换证书、不重启网关。
+2. **按需切换**：校验证书链、IP 和公私钥是否匹配，确认证书有效期还剩 24 小时以上。磁盘文件一致且网关已使用目标证书时跳过重启；否则切换证书目录，必要时重启网关，连接会短暂中断。
+3. **验证生效**：接口返回 200 还不够，必须比对 HTTPS 连接实际返回的证书指纹（证书摘要）与新证书指纹。验收失败时尝试切回旧证书。
+
+**普通 Jar 发布不会更新钩子。** 修改 `scripts/ecs/deploy-certificate.sh` 后，在维护窗口单独备份并替换 ECS 上的 `/usr/local/sbin/hhjava-deploy-certificate`，再按 7.6 节演练。
 
 ### 7.5 ECS：安装、测试签发和正式启用
 
@@ -461,7 +461,7 @@ systemctl show hhjava-gateway.service -p ActiveState -p SubState -p NRestarts
 curl --noproxy '*' --resolve 47.120.56.43:443:127.0.0.1 --silent --output /dev/null --write-out 'gateway_jwks_http=%{http_code}\n' https://47.120.56.43/user/oauth2/jwks
 ```
 
-预期 HTTP 200。脚本先验证 CA 信任链、IP、至少一天有效期及公私钥匹配，再创建受限证书目录、原子切换 `/etc/hhjava/gateway/tls`，必要时重启 gateway 并验 HTTPS JWKS；失败尝试恢复旧指针，旧证书目录保留。重启会短暂影响连接，不影响 user/数据库。材料相同且 gateway 正常运行时直接退出。
+预期 HTTP 200。首次启动后，还需从公网核对证书和接口（见 8.1 节）。
 
 ### 7.6 ECS：续期演练与完整任务检查
 
@@ -476,7 +476,7 @@ systemctl show hhjava-certbot-renew.service -p Result -p ExecMainStatus
 
 timer 每天 00/12 点加最多一小时随机延迟检查；renew 禁用自己的随机等待，避免重复等待。普通 dry-run 不执行 deploy-hook，上述参数用当前正式证书验钩子，不安装临时 staging 证书。预期演练成功、`Result=success`、`ExecMainStatus=0`，并再次检查公网入口。
 
-renew unit 还有 `ExecStartPost`：即使无需续签也对齐证书，补偿上次“签发成功但部署失败”；不要只依赖 hook。失败时受控查看 `journalctl -u hhjava-certbot-renew.service`，修复后重跑，不只清掉失败状态。模板不包含外部到期/失败告警，需要另行配置。IP 改变时同步修改 issuer、两个 YAML 和证书脚本的 IP 校验/访问地址，并重新申请证书。
+续期服务的 `ExecStartPost` 会在 `renew` 成功退出后再次运行钩子，即使本次无需续签，也能补做上次未完成的证书切换。失败时查看 `journalctl -u hhjava-certbot-renew.service`。需另行监控续期失败和对外证书到期。IP 变化时同步修改 issuer、两个 YAML 和证书脚本中的 IP，并重新申请证书。
 
 ## 8. 第六步：按层验收，最后接 App
 
