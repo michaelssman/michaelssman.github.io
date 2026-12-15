@@ -61,14 +61,10 @@ Codex CLI 中的“暂停目标”“停止当前任务”“停止后台终端�
 
 ### 3.2 恢复会话
 
-Codex 会在本地保存会话记录（transcript）。`CODEX_HOME` 是 Codex 本地状态的根目录，未自定义时默认为 `~/.codex`。
-
 #### 查找历史提问
 
 - **按关键词查找**：在 CLI 输入框按 `Ctrl+R`，输入关键词；按 `Enter` 将匹配的提问带回输入框，按 `Esc` 取消。
 - **逐条翻找**：输入框为空时，按 `↑`、`↓` 浏览历史提问。
-
-参考：[Codex 快捷键与会话恢复](https://learn.chatgpt.com/docs/developer-commands)、[Ghostty 终端内容搜索](https://ghostty.org/docs/install/release-notes/1-3-0#scrollback-search)。
 
 #### 会话保存位置
 
@@ -91,12 +87,6 @@ Codex 会在本地保存会话记录（transcript）。`CODEX_HOME` 是 Codex �
 
 1. 退出前输入 `/rename codex-doc-update`，给当前会话设置一个容易识别的名称。
 3. 下次先进入原项目目录，再运行 `codex resume` 打开会话选择器。
-4. 从列表中选择已命名的会话，或使用会话名称直接恢复：
-
-```bash
-cd /path/to/project
-codex resume codex-doc-update
-```
 
 其他常用恢复方式：
 
@@ -506,29 +496,6 @@ Automations 用于定期运行后台任务。适合：
 - 结合 Skills 执行复杂例行流程。
 
 项目级 automation 要求运行本地 Codex App 的机器开机、Codex 正在运行、项目目录仍然存在。Git 仓库中 automation 可以运行在本地项目或新的 background worktree；非 Git 项目会直接在项目目录运行。
-
-### 8.4 In-app browser 与 Browser Use
-
-In-app browser 给你和 Codex 一个共享页面视图，适合本地开发服务器、文件预览、无需登录的公开页面。
-
-限制：
-
-- 不支持登录流程。
-- 不使用你的浏览器 profile、cookies、扩展或已打开 tab。
-- 需要登录态或浏览器扩展时，应使用普通浏览器或 Codex Chrome extension。
-
-Browser Use 让 Codex 操作 in-app browser，例如点击、输入、截图、检查渲染状态和验证修复。使用前需要安装并启用 Browser plugin。
-
-### 8.5 Computer Use
-
-Computer Use 让 Codex 操作 macOS 或 Windows 的图形界面。适合命令行或结构化工具无法覆盖的任务，例如：
-
-- 测试桌面应用。
-- 复现 GUI 中才出现的问题。
-- 操作需要点击的设置界面。
-- 跨多个应用执行流程。
-
-macOS 需要授予 Screen Recording 和 Accessibility 权限。由于它会影响项目之外的 app 或系统状态，应尽量给出明确边界并审查权限提示。
 
 ---
 
