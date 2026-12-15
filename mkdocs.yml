@@ -477,7 +477,7 @@ nav:
       - AI/OMP/Advisor.md
     - Orca:
       - AI/Orca/Orca.md
-      - AI/Orca/编排.md
+      - AI/Orca/Orchestration.md
   - Mac:
     - MAC/软件包管理系统.md
     - MAC/linux.md

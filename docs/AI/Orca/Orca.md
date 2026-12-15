@@ -1,7 +1,5 @@
 # Orca
 
-Orca 把 Git worktree、Agent 会话、代码差异和浏览器放在同一工作区，方便多个 Agent 并行开发。每个独立写代码的任务使用自己的 worktree，最后再审查、测试和合并成果。
-
 本文的并行开发用法整理自大书大的[《【实测】Orca：多个 Coding Agent 并行开发》](https://www.douyin.com/video/7688607402861612315)，操作入口按 2026-11-19 的官方文档核对。
 
 ## 项目和工作区
@@ -11,7 +9,6 @@ Orca 把 Git worktree、Agent 会话、代码差异和浏览器放在同一工�
 |                      | 「添加项目」                                      | 「新工作区」                                           |
 | -------------------- | ------------------------------------------------- | ------------------------------------------------------ |
 | **主要作用**         | 告诉 Orca：我要处理这个仓库或文件夹               | 告诉 Orca：我要在某个项目里开展一项工作                |
-| **操作对象**         | 整个项目，例如 `my-app`                           | 项目下的工作区，例如“修复登录”“开发搜索”               |
 | **通常什么时候用**   | 第一次把某个项目加入 Orca，或者开始处理另一个项目 | 为已有项目开一个新任务，或并行尝试另一种方案           |
 | **创建时主要选什么** | 要加入的目录或仓库                                | 所属项目、工作区名称、Agent，以及 Git 项目的起始分支等 |
 
@@ -23,20 +20,13 @@ Orca 把 Git worktree、Agent 会话、代码差异和浏览器放在同一工�
 2. 点 **“新工作区”**，选择 `my-app`，创建“修复登录”，让 Claude Code 处理。
 3. 再点 **“新工作区”**，仍然选择 `my-app`，创建“开发搜索”，让 Codex 处理。
 
-### 一个容易混淆的细节
-
-**“新工作区”是否有独立的文件，要看项目类型：**
-
-- **Git 项目**：常规的新工作区使用独立的 worktree，分别修改各自目录里的代码。[Orca Docs](https://www.onorca.dev/docs/model/worktrees?utm_source=chatgpt.com)
-- **普通文件夹项目**：也能有多个工作区，但它们可以指向**同一个文件夹**，分别管理工作会话。因此，不能仅凭创建了多个工作区，就认为文件也被复制并隔离了。[GitHub](https://github.com/stablyai/orca/issues/22712?utm_source=chatgpt.com)
-
 **你现在如果是要打开电脑上的某个代码项目，先点左边“添加项目”；之后想在这个项目里开新的任务，再点右边“新工作区”。**
 
 ## 多 Agent 并行开发
 
 ### 同一个问题，比较多个方案
 
-按上面的流程创建三个 Git 工作区，选择**相同的起始提交、不同的新分支**，分别启动 Claude Code、Codex、Cursor CLI，也可以换成自己已配置的 Agent。三个终端输入相同任务，例如：
+按上面的流程创建三个 Git 工作区，选择**相同的起始提交、不同的新分支**，分别启动 Claude Code、Codex、Cursor CLI。三个终端输入相同任务，例如：
 
 ```text
 登录接口在高并发下偶发 500，请定位并修复竞态问题。
@@ -45,17 +35,14 @@ Orca 把 Git worktree、Agent 会话、代码差异和浏览器放在同一工�
 本轮只完成本地修改与验证。
 ```
 
-在仓库终端用 `git worktree list` 检查各工作区的路径和分支。新建 worktree 从选定提交开始，主目录尚未提交的改动不会自动带过去；各工作区按项目要求准备依赖，多个开发服务使用不同端口。
-
-比较各方案的正确性、改动范围和测试证据，选择合适的一份再集成。**独立目录能避免互相覆盖文件，后续合并仍可能冲突。**需要把需求拆给多个 Agent 协作时，参见[编排](编排.md)。
+新建 worktree 从选定提交开始，主目录尚未提交的改动不会自动带过去；各工作区按项目要求准备依赖，多个开发服务使用不同端口。
 
 ### 分屏查看进度
 
 - 把工作区标签拖到面板右侧或下侧边缘，建立左右或上下分屏；终端、差异和浏览器可以并排显示。
 - macOS 按 `Cmd+J` 找到工作区，选中后按 `Shift+Enter` 也可分屏打开。
-- 根据“运行中、等待输入、空闲或结束、失败”等状态，优先处理需要确认或报错的会话。
 
-分屏不会创建独立代码副本；Agent 空闲或结束也不代表测试通过，需要检查终端结果和代码差异。[工作区导航](https://orca.dev/docs/model/quick-open)
+[工作区导航](https://orca.dev/docs/model/quick-open)
 
 ### 审查差异，把意见集中发回 Agent
 
@@ -90,7 +77,7 @@ Diff 面板常用键如下；快捷键作用于当前聚焦的差异视图。[�
 | 快速找文件或评审 | `Cmd+P` 搜当前工作区的文件。`Cmd+J` 跨工作区查找标签和会话。已有评审缓存时，还能输入 GitHub PR 编号（如 `#123`）或 GitLab MR 编号（如 `!123`）找到对应工作区。[跳转面板](https://orca.dev/docs/model/quick-open) |
 | 通知与用量 | 开启需要的完成或待处理通知，点击通知回到工作区；状态栏查看受支持账号的用量和重置时间。 |
 | Codex 账号切换 | 在 **Settings → Agents → Codex Accounts** 管理账号，从状态栏选择。选择作用于之后启动的会话，已有进程重启前仍使用原账号。[说明](https://orca.dev/docs/agents/codex-hot-swap) |
-| Task 子代理 | 主 Agent 派出的子任务可在支持的会话界面展开查看；子代理不等于独立 worktree，需要文件隔离和任务交接时使用[Orca 编排](编排.md)。 |
+| Task 子代理 | 主 Agent 派出的子任务可在支持的会话界面展开查看；子代理不等于独立 worktree，需要文件隔离和任务交接时使用[Orca 编排](Orchestration.md)。 |
 | 新会话继续 | 先让原 Agent 总结目标、改动、验证和待办，再把摘要交给新会话。需要近期终端记录时，右键终端选择 **Copy Context**；新会话先核对分支和改动。[说明](https://orca.dev/docs/terminal#copy-terminal-context) |
 | 会话恢复 | 后台守护进程仍存活时，重新打开 Orca 可以接回原终端；电脑重启或守护进程退出后，需要重新启动 Agent。[说明](https://orca.dev/docs/model/session-restore) |
 | 空闲会话休眠 | 后台工作区多、想释放内存时，可在 **Settings → Experimental → Agent hibernation** 开启。此功能默认关闭。开启后，支持恢复的 Agent 完成本轮任务并在后台空闲满设定时长（默认 30 分钟），满足条件时会休眠。重新打开工作区会恢复会话。[休眠条件](https://orca.dev/docs/agents/hibernation) |
@@ -99,7 +86,7 @@ Diff 面板常用键如下；快捷键作用于当前聚焦的差异视图。[�
 
 ### CLI 与定时任务
 
-需要让 Agent 创建工作树、分派任务和收集结果时，先按[编排](编排.md)安装 Orca CLI、`orca-cli` 和 `orchestration` 技能，命令以本机版本的指南为准。
+需要让 Agent 创建工作树、分派任务和收集结果时，先按[编排](Orchestration.md)安装 Orca CLI、`orca-cli` 和 `orchestration` 技能，命令以本机版本的指南为准。
 
 视频中还用命令行查看工作区状态。已安装 Orca CLI、且桌面端已选中目标工作区时，在终端运行 `orca snapshot --worktree active --json`，可以读取当前工作区的快照，供脚本判断下一步。[CLI 命令参考](https://orca.dev/docs/cli/reference)
 
@@ -121,12 +108,6 @@ Diff 面板常用键如下；快捷键作用于当前聚焦的差异视图。[�
 ### 显示名称、Git 分支与目录名
 
 这三个名称分别管理，不需要保持一致：
-
-| 名称 | 含义 | 示例 |
-| --- | --- | --- |
-| 显示名称 | Orca 左侧工作区卡片上的名称 | `InvoiceVoucher` 或“凭证与发票” |
-| Git 分支名 | 当前 worktree 检出的分支 | `dungeness` |
-| 目录名 | 工作区在磁盘上的文件夹名称 | `/Users/michael/orca/workspaces/ios-cbc/dungeness` |
 
 **手动设置显示名称可以通过 Orca 的 `worktree set --display-name` 完成，不会同时重命名 Git 分支或磁盘目录。** [Orca CLI 官方指南](https://github.com/stablyai/orca/blob/main/skill-guides/orca-cli.md)
 

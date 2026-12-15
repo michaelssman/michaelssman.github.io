@@ -1,6 +1,6 @@
 # Orca 多智能体编排（Orchestration）
 
-在 Orca 里，你可以把需求交给一个主智能体，由它拆任务、启动执行智能体（worker）、收集结果，再交给你审核。只想把工作交给另一个智能体时，用 `orca-cli` 创建工作树并启动会话就够了。需要它回来报告结果，或需要按依赖安排开发、评审和测试时，用 `orchestration`。[官方编排指南](https://orca.dev/docs/cli/orchestration)
+把需求交给一个主智能体，由它拆任务、启动执行智能体（worker）、收集结果，再交给你审核。只想把工作交给另一个智能体时，用 `orca-cli` 创建工作树并启动会话就够了。需要它回来报告结果，或需要按依赖安排开发、评审和测试时，用 `orchestration`。[官方编排指南](https://orca.dev/docs/cli/orchestration)
 
 ## 1. 准备 CLI 和技能
 
