@@ -18,12 +18,6 @@ git branch --track "$BRANCH_B" "origin/$BRANCH_B"
 git worktree add "$WORKTREE_B_DIR" "$BRANCH_B"
 ```
 
-验证结果：
-
-```bash
-git worktree list
-```
-
 ## 3. 创建全新的需求分支
 
 新需求通常从团队指定的开发基线创建。以下示例以 `origin/develop` 为基线：
@@ -76,14 +70,6 @@ git push
 
 ## 6. 按当前团队规范流转分支
 
-两个需求分别执行同一套流程，互不合并：
-
-```text
-需求开发完成：feature/<需求> -> develop
-准备上线：    feature/<需求> -> release
-上线完成：    feature/<需求> -> main
-```
-
 建议通过合并请求分别操作，并在每次合并前确认差异范围：
 
 ```bash
@@ -93,8 +79,6 @@ git diff --stat origin/develop...feature/<需求>
 ```
 
 切换比较目标时，把 `origin/develop` 替换为 `origin/release` 或 `origin/main`。
-
-需求分支在合入 `main` 之前应继续保留。某个需求后续需要修复时，直接进入对应 Worktree 继续提交；不要在另一个需求的 Worktree 中修改。
 
 ## 7. iOS 项目的额外注意事项
 
