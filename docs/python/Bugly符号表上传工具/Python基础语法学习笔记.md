@@ -1,6 +1,6 @@
 # Python 基础语法学习笔记
 
-先分清两件事：**语法**是 Python 的书写规则，例如 `if`、`for`、`def`；**库 API** 是已经写好的功能，例如 `Path.resolve()`、`json.dumps()`。`print()`、`len()` 是内置函数，不需要导入模块。
+**库 API** 是已经写好的功能，例如 `Path.resolve()`、`json.dumps()`。`print()`、`len()` 是内置函数，不需要导入模块。
 
 ## 1. 缩进、注释和文档字符串
 
@@ -72,8 +72,6 @@ print('; '.join(['A', 'B']))  # A; B
 - `r'\d+'` 中的 `r` 表示原始字符串，让反斜线尽量保留原样。本脚本用它书写正则表达式。
 - `''.join(列表)` 将多段字符串连起来；`'; '.join(列表)` 则在相邻项之间加上 `; `。
 
-脚本对应：`parse_selection()` 清理输入；`archive_label()` 格式化菜单文字；`upload_one()` 用 `join()` 合并日志。脚本使用 `.format()`，没有使用 f-string。
-
 ## 4. 四种常见容器
 
 **容器**用于存放多个值。
@@ -106,8 +104,6 @@ print(len(values))  # 2
 
 需要注意**引用**：`item = report['apps'][0]` 不会复制字典；修改 `item['status']` 会修改报告中的同一份字典。`list(directories)` 则会创建列表副本，脚本用它避免一边遍历同一个列表一边删元素。
 
-脚本对应：`choose_archives()` 用字典分组；`discover_archives()` 用集合去重；`upload_selected()` 修改报告记录。
-
 ## 5. 索引、解包和比较
 
 ```python
@@ -128,8 +124,6 @@ print(version, build)  # 1.0 3
 | `value is None` / `value is not None` | 是否是“没有值”这个特殊对象 |
 
 `is` 判断是否为同一个对象；本脚本用它判断 `None`。比较字符串、数字或集合内容时用 `==`、`!=`。集合相等不要求顺序相同，但元素必须完全相同。
-
-脚本对应：`parse_selection()` 判断选择是否重复；`validate_archive()` 比较主程序和 dSYM 的 UUID/架构集合。
 
 ## 6. 真假值、短路和条件表达式
 
@@ -157,7 +151,7 @@ print(exit_code)  # 0
 
 `A if 条件 else B` 是**条件表达式**，可在赋值或 `return` 中使用。
 
-`all(...)` 要求所有项为真，`any(...)` 要求至少一项为真。注意：`all([])` 为 `True`，`any([])` 为 `False`，因此 `upload_succeeded()` 还用 `bool(statuses)` 要求确实读到状态码。
+`all(...)` 要求所有项为真，`any(...)` 要求至少一项为真。注意：`all([])` 为 `True`，`any([])` 为 `False`。
 
 ## 7. 分支和循环
 
@@ -179,8 +173,6 @@ for index, name in enumerate(['A', 'B'], 1):
 
 `for current, directories, _ in ...` 是解包；`_` 是普通变量名，这里按约定表示“有意不用”。
 
-脚本对应：`discover_archives()` 遍历目录；`parse_selection()` 处理编号；`ask_selection()` 反复询问。
-
 ## 8. 函数、参数和返回值
 
 ```python
@@ -193,7 +185,7 @@ print(label('示例', build='3'))  # 示例（3）
 
 `def` 定义函数；定义函数时不会执行里面的流程，`label(...)` 才是调用。`name`、`build` 是参数；`build='1'` 是默认参数；调用时写 `build='3'` 是关键字参数。
 
-`return` 立即结束函数并交回结果；没有显式 `return` 时，返回 `None`。默认参数在定义函数时计算一次，初学时避免使用 `[]`、`{}` 作为需要每次独立创建的默认值。本脚本的 `default=None`、`argv=None` 不存在这个问题。
+`return` 立即结束函数并交回结果；没有显式 `return` 时，返回 `None`。默认参数在定义函数时计算一次，初学时避免使用 `[]`、`{}` 作为需要每次独立创建的默认值。
 
 函数内部还能定义函数。`upload_selected()` 中的 `save_report()` 可以读取外层的 `report` 和 `report_path`；这种保留外层环境的函数常称为**闭包**。`discover_archives()` 将 `walk_error` 函数交给 `os.walk()`，让它在出错时调用，这称为**回调**。
 
@@ -210,7 +202,7 @@ unique = {name.strip() for name in names if name.strip()}
 print(sorted(unique))  # ['A', 'B']
 ```
 
-`[...]` 得到列表，`{... for ...}` 得到集合。脚本在 `read_archive()` 收集字段，在 `uuid_set()` 生成 UUID/架构集合。
+`[...]` 得到列表，`{... for ...}` 得到集合。
 
 ```python
 numbers = [1, 2, 3]
