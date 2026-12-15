@@ -170,7 +170,7 @@ POST 192.168.101.65:63075/checkcode/pic
 
 ## Jenkins
 
-Jenkins  是一款流行的开源持续集成（Continuous Integration）工具，广泛用于项目开发，具有自动化构建、测试和部署等功能。官网：  http://jenkins-ci.org/。
+Jenkins  是一款流行的开源**持续集成**工具，具有自动化构建、测试和部署等功能。官网：  http://jenkins-ci.org/。
 
 Jenkins的特征：
 
@@ -187,7 +187,7 @@ Jenkins安装和持续集成环境配置
 
 1. 开发人员每天进行代码提交，提交到Git仓库。
 2. Jenkins作为持续集成工具，使用Git工具到Git仓库拉取代码到集成服务器，再配合JDK，Maven等软件完成代码编译、测试、审查、打包等工作，在这个过程中每一步出错，都重新再执行一次整个流程。
-3. Jenkins把生成的jar或war包分发到测试服务器或者生产服务器，测试人员或用户就可以访问应用。
+3. Jenkins把生成的jar或war包分发到测试服务器或者生产服务器。
 
 ### 自动部署流程
 
