@@ -94,14 +94,12 @@ developer_instructions = """
 
 ### 2.4 设置总控规则和状态记录
 
-主 Agent 默认只读取简短的 `AGENTS.md`。开始、恢复或交接迭代，或进行迭代派工、开发、审核时，再读取 `AGENTS.workflow.md` 与 `docs/current-iteration.md`；一般问答、资料整理或配置检查不自动加载完整流程和业务仓库。完整规则已在模板中提供，关键约定为：
+主 Agent 从 `AGENTS.md` 开始。迭代派工、开发、审核或交接时，再读 `AGENTS.workflow.md` 和 `docs/current-iteration.md`。一般问答和配置检查只读相关资料。
 
-1. 派工指定自定义 `agent_type`、目标、批准材料、工作目录、修改范围、依赖和验收条件。
-2. 跨仓操作前显式读取目标仓库及目标目录适用的 `AGENTS.md`；工程任务再按项目入口读取技术分册，业务文档只读相关章节。额外可写目录不意味着其规则已自动加载。
-3. 主 Agent 独占 `docs/current-iteration.md`；designer 独占获分配的原型文件及 Figma 文件、页面或节点，派工指定链接和修改范围。同一范围同时只有一个修改者，不改变分享权限或发布组件库。
-4. 前后端并行前先确定接口字段、鉴权、错误与示例；接口详细说明沿用两端现有权威文档，迭代记录保存增量和链接。
-5. 子 Agent 不执行 Git 提交、推送或切换分支，由主 Agent 按用户授权统一处理。
-6. 同仓库需要 worktree 隔离时显式创建并分配路径、权限，不能假定子 Agent 自动拥有独立工作树。
+1. **派工**　明确目标、工作目录、允许修改的范围、验收条件和必要依赖。优先选已有角色。客户端无法按名称选择时，把该角色的职责、权限边界及必要上下文交给执行者。
+2. **并行开发**　跨仓先读目标项目适用的 `AGENTS.md`。提前约定接口字段、鉴权和错误示例。同一文件或 Figma 节点只分配给一个写入者，需要隔离时单独分配工作树。
+3. **独立验收**　指定 DeepSeek 审测时，按[审查与测试流程](智能体开发新需求.md)提供脱敏的固定版本和验收条件。版本、范围和条件一致且证据充分时，直接采用已经完成的独立审测。缺项补验，代码变化后复验受影响部分。开发者自查不能替代独立验收。
+4. **交付**　主 Agent 按授权统一处理 Git 操作。子 Agent 汇报可复用的技术要点，主 Agent 查重后统一整理有长期价值的知识。各项目的接口和业务规则留在对应项目文档。
 
 `docs/current-iteration.md` 保存当前目标、阶段、批准范围、产物版本、任务表和交接信息，只有主 Agent 更新；实际验收范围及未验证项统一维护于 `docs/acceptance-status.md`。切换迭代前先合并仍有效的规则、批准范围和未完成项，再更新当前记录，不保留旧迭代或另建提案、规范生成与归档工作流。
 
@@ -126,49 +124,11 @@ trust_level = "trusted"
 
 官方依据：[配置加载与信任](https://learn.chatgpt.com/docs/config-file/config-basic)、[CLI 命令](https://learn.chatgpt.com/docs/developer-commands)。
 
-### 2.6 接入 Figma 设计工具
+### 2.6 准备设计稿与原型
 
-Figma 用于保存可编辑的界面设计稿、组件和交互原型。`designer` 负责设计，用户审核后再由 `flutter` 按项目现有组件和架构实现。网页登录、插件安装、账号授权和目标文件可编辑是不同状态；配置中写了“优先 Figma”不代表接入已完成。
+从协作目录启动 Codex，按 [Figma 接入与只读检查](../MCP.md#figma)核对账号、目标文件和画布编辑权限。`designer` 负责设计。若缺少编辑权限或套餐不支持，先说明原因，交付本地 HTML 原型，不自动购买套餐。
 
-**使用 Ghostty 中的 Codex CLI：**
-
-先从协作目录启动，在 `/mcp` 中检查 Figma 是否已连接，不能仅凭桌面端安装成功推断 CLI 可用。若 CLI 尚未配置，可在 `/plugins` 中安装可用的官方 Figma 插件；已有连接不要重复添加。
-
-如果当前 CLI 无法使用插件安装方式，官方提供手动 MCP 接入。MCP（Model Context Protocol，模型上下文协议）是智能体调用 Figma 工具的连接方式。在本机终端执行：
-
-```sh
-codex mcp add figma --url https://mcp.figma.com/mcp
-```
-
-按提示登录和授权；如果没有启动授权流程或需要重新登录，执行：
-
-```sh
-codex mcp login figma
-```
-
-然后重新启动：
-
-```sh
-codex -C "/Users/michael/Documents/app-management"
-```
-
-手动添加 MCP 不会安装 Figma 的技能；需要时按官方接入文档中的技能入口安装，不能假定仅添加服务器就完成全部工具配置。
-
-**连接后的最小检查提示词：**
-
-```text
-只检查 Figma 接入，不修改设计稿或业务代码。
-确认当前 Figma 工具可调用；若有账号身份工具，核对连接身份。
-区分读取设计、生成设计和直接编辑画布的实际能力。
-如已提供目标文件链接，只读检查其内容及工具能够确认的权限。
-没有文件或无法确认权限时标为未验证，不用创建测试页面来假装检查通过。
-```
-
-画布写入目前要求 Professional、Education、Organization 或 Enterprise 套餐及文件编辑权限；能读取设计不等于能编辑。套餐或能力不足时说明原因，交付本地 HTML 原型，不自动购买套餐。实际资格以 Figma 的当前规则和工具返回结果为准。
-
-切换工具不会撤销已有产品或原型批准。交付 Figma 产物时，主 Agent 在迭代记录保存文件/节点链接及可定位版本，或本地截图和状态说明，避免后续修改改变审核依据。
-
-官方依据：[Figma 接入 Codex](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/#codex)、[画布写入条件](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)、[OpenAI 插件安装与会话加载](https://learn.chatgpt.com/docs/plugins)。
+主 Agent 在迭代记录中保存文件或节点链接和可定位的版本，也可以保存本地截图与状态说明。用户审核原型后，`flutter` 再按现有组件和架构实现。切换工具时保留已有的产品与原型审批记录。
 
 ## 3. 日常使用与审核
 
