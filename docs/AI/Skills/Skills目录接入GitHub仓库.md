@@ -2,13 +2,13 @@
 
 ## 1. 关联现有目录与远程仓库
 
-在本机终端依次执行，每一步成功后再执行下一步：
+适用于本地已有自定义技能、目录尚未初始化 Git、远程仓库已有 `main` 分支的情况。先按 [Codex 技能位置](Agent%20Skills.md#codex)确认要管理的目录。下面以 `~/.codex/skills` 为例，把 `OWNER/REPO` 换成自己的 GitHub 用户名和仓库名。在终端逐条执行，出错时先停止。
 
 ```bash
-cd "~/.codex/skills"
+cd "$HOME/.codex/skills"
 
 git init -b main
-git remote add origin git@github.com:michaelssman/PWAgent.git
+git remote add origin git@github.com:OWNER/REPO.git
 git fetch origin
 git switch --no-overwrite-ignore -c main --track origin/main
 
@@ -17,7 +17,6 @@ git status --short
 
 | 命令或参数 | 作用 |
 | --- | --- |
-| `cd "…"` | 进入已有 Skills 目录。 |
 | `git init -b main` | 创建本地 `.git` 目录，设置初始分支名为 `main`，不会自动提交现有文件。 |
 | `git remote add origin …` | 将 GitHub 仓库地址登记为名叫 `origin` 的远程仓库。 |
 | `git fetch origin` | 下载远程提交历史并更新远程跟踪分支，不会直接改写工作目录中的技能文件。 |
@@ -31,7 +30,7 @@ git status --short
 
 ## 2. 忽略内置技能和临时文件
 
-编辑 `.gitignore`；若文件不存在则新建，若已经存在则保留原有规则并追加：
+在技能目录下的 `.gitignore` 中追加以下规则，保留已有内容。
 
 ```gitignore
 /.system/
@@ -57,4 +56,4 @@ git status --short
 
 1. `origin` 指向自己的 GitHub 仓库地址。
 2. 当前分支是 `main`，上游分支是 `origin/main`。
-3. 内置技能和 `.DS_Store` 不再出现在待添加列表中；尚未被远程仓库收录的自定义技能通常显示为 `??`，表示未跟踪。
+3. 未跟踪的内置技能和 `.DS_Store` 不再出现在待添加列表中。尚未收录的自定义技能通常显示为 `??`。首次提交前，检查脚本、示例和配置中是否含有凭据或个人数据。
