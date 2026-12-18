@@ -2,9 +2,9 @@
 
 本文配合 hhjava 的 `scripts/ecs/` 模板部署到 `47.120.56.43`。这是单机个人联调方案：沿用 `app` 数据库及账号、Nacos 的 `dev` Namespace / `hhjava` Group 和已有 OAuth 服务客户端秘密，并非生产隔离环境。正式业务还需分库、独立配置环境、分离迁移与运行账号并完善限流、监控和备份。
 
-教程对应当前 Spring Boot 4 / Spring Cloud Gateway 5 代码，配套库以项目根 POM 和[依赖与 API 维护说明](https://github.com/michaelssman/java_demo/blob/main/hhjava/docs/dependencies.md)为准；升级 Java SDK 不会同时升级 MySQL、Nacos 或 MinIO 服务端。本文说明怎么部署，不代表这些步骤已在服务器执行；项目发布步骤见[ECS 发布指南](https://github.com/michaelssman/java_demo/blob/main/hhjava/docs/ecs-release.md)。网页反映已推送版本，本地尚未推送时以同名项目文档为准。
+教程对应当前 Spring Boot 4 / Spring Cloud Gateway 5 代码，配套库以项目根 POM 和[依赖与 API 维护说明](https://github.com/michaelssman/java_demo/blob/main/hhjava/docs/dependencies.md)为准；升级 Java SDK 不会同时升级 MySQL、Nacos 或 MinIO 服务端。本文说明怎么部署，不代表这些步骤已在服务器执行。
 
-只想连接 App，先看第 8.2、8.3 节；以后更新代码，看第 8.4 节；首次搭建服务器，再从第 3 节按顺序操作。
+只想连接 App，先看第 8.2、8.3 节；首次搭建服务器，从第 3 节按顺序操作。已部署 hhjava 四个服务、只需要更新代码时，直接看 [ECS 自动发布操作指南：日常发布](ecs-release.md#daily-deploy)。
 
 ## 1. 部署完成后是什么效果
 
@@ -553,6 +553,8 @@ Access Token 用于受保护业务请求的 `Authorization: Bearer <accessToken>
 <a id="hhjava-update"></a>
 
 ### 8.4 日常更新和回退
+
+以下是手动切换的练习。已使用 `deploy.py` 的四服务环境请按[自动发布指南](ecs-release.md)操作，不要混用两套流程。
 
 先设置第 3 节的唯一发布名与 SSH 变量。保留原有秘密、JWT 密钥、TLS 材料和 MinIO 数据，不重跑首次初始化。当前认证契约要求 **user、gateway 以及已安装的 backup-file 使用同一轮新版代码**；不能只升级 user/gateway，再把只验签的旧文件服务 Jar 复制进新目录。
 
