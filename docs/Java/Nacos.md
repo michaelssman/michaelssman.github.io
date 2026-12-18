@@ -159,7 +159,7 @@ curl -fsS --max-time 5 http://127.0.0.1:8848/nacos/v1/console/server/state
 
 ### 4.1 准备依赖
 
-本节在 **Mac 的现有 Spring Boot 学习项目**中操作：项目应已有 `pom.xml`、启动类和 `src/main/resources/application.yml`，能正常启动，且父 POM 已管理兼容的 Spring Cloud 与 Spring Cloud Alibaba 版本。IDE 是集成开发环境，例如 IntelliJ IDEA；POM 是 Maven 项目的依赖与构建配置文件。版本未管理时，先按 [Spring Cloud Alibaba 版本说明](https://sca.aliyun.com/docs/2025.x/overview/version-explain/) 配好对应 BOM（统一依赖版本清单）。hhjava 已有父 POM，不要给现有模块重复添加依赖或更换框架版本。
+本节在 **Mac 的现有 Spring Boot 学习项目**中操作：项目应已有 `pom.xml`、启动类和 `src/main/resources/application.yml`，能正常启动，且父 POM 已管理兼容的 Spring Cloud 与 Spring Cloud Alibaba 版本。IDE 是集成开发环境，例如 IntelliJ IDEA；POM 是 Maven 项目的依赖与构建配置文件。版本未管理时，先按 [Spring Cloud Alibaba 版本说明](https://sca.aliyun.com/docs/2025.x/overview/version-explain/) 配好对应 BOM（统一依赖版本清单）。已有父 POM 时不要重复添加依赖或更换框架版本。
 
 在学习项目 `pom.xml` 的 `<dependencies>` 中添加所需依赖，然后在 IDEA 的 Maven 面板重新加载项目：
 
@@ -258,17 +258,43 @@ spring:
 
 配置更新能否不停机生效，还取决于消费该属性的组件是否支持刷新；监听到配置变化不等于端口、数据库连接池等所有对象都会自动重建。
 
-### 4.4 hhjava 项目对应关系
+<a id="nacos-config-layers"></a>
 
-项目通常使用 Namespace ID `dev`、Group `hhjava`，各服务显式导入自己的 `应用名-环境.yaml`；不要只改应用名称却保留另一个服务的 Data ID。
+### 4.4 练习：同一份 Jar，换一台服务器怎样加载配置
 
-hhjava 的本机秘密目录为 `java_demo/.hhjava-dev-config/`，已在该仓库的 `.gitignore` 中忽略。请沿用各模块自己的 `application.yml` 与启动配置，不要把上面的学习配置覆盖到业务模块。学习账号 `demo-app` 也不能代替有 `hhjava` 资源权限的业务账号。
+**配置中心**告诉服务“使用哪些参数”，**服务发现**告诉调用方“实例在哪里”。单机部署可以用固定回环地址转发，同时继续从 Nacos 读取配置。最好让每个配置项只有一个主要维护位置：
 
-各服务的启动配置和部署步骤分别见 hhjava 项目的 `docs/architecture.md` 与 `docs/ecs-release.md`。它们位于另一个本地仓库，不随本知识站发布；在 Mac 打开：
+| 放在哪里 | 示例 | 原因 |
+| --- | --- | --- |
+| Jar 里的 `application.yml` | 应用名、Data ID 导入规则 | 同一个包在不同机器上使用相同的查找方式 |
+| Nacos | 非秘密业务参数，如每页条数 | 按命名空间、分组、Data ID 维护 |
+| 服务器附加配置 | 回环地址、端口、连接池大小 | 同一服务在不同机器上可以不同 |
+| 受限文件或秘密管理服务 | Nacos 口令、数据库密码、私钥位置 | 只让需要它的服务读取；连接 Nacos 的凭据必须事先可用 |
 
-```bash
-open "/Users/michael/Documents/java_demo/hhjava/docs"
-```
+**接着第 4.2 节操作**，继续用自己的学习服务和 `demo-service-dev.yaml`，不要修改共用数据。先确认第 4.2 节能读到 `demo.greeting`。
+
+1. 在学习项目根目录新建 `config-local/application.yml`，只让应用读取配置，不注册服务，配置变更通过重启加载：
+
+   ```yaml
+   server:
+     address: 127.0.0.1
+     port: 18080
+   spring:
+     cloud:
+       discovery:
+         enabled: false
+       nacos:
+         discovery:
+           enabled: false
+         config:
+           refresh-enabled: false
+   ```
+
+2. 在 IDEA 的运行配置中把工作目录设为项目根目录，添加环境变量 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:./config-local/`，保留原有 Nacos 连接参数。末尾的 `/` 表示目录，Boot 会在里面找配置文件，不需要再声明一次 `spring.config.import`。
+3. 重启服务，观察启动日志：仍能读到 `demo.greeting`；如果是 Web 应用且没有更高优先级配置，监听端口应为 `18080`。本次进程不应再向 Nacos 注册。将问候语改为另一个练习值，重启后验证读取结果。
+4. 如果读不到配置，先看环境变量是否把 `ADDITIONAL_LOCATION` 写成 `LOCATION`。前者追加搜索位置，后者替换默认位置，可能让 Jar 中的 Nacos 导入声明根本没被加载。然后按顺序检查命名空间 **ID**、Group、Data ID、读取权限和实际属性名。检查完删除练习用的运行环境变量即可恢复第 4.2 节的启动方式。
+
+Nacos 能连接，不等于具体配置已生效。关键值要做非空、类型和范围校验，不能仅凭注册列表或首页能打开就认为配置正确。还需要明确哪些组件支持自动刷新，尤其不要在共用命名空间里练习切换数据源。[Spring Boot 外部配置](https://docs.spring.io/spring-boot/reference/features/external-config.html) · [Spring Cloud Alibaba Nacos 接入](https://sca.aliyun.com/docs/2025.x/user-guide/nacos/quick-start/)
 
 ## 5. 日常管理与备份
 

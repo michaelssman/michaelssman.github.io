@@ -73,9 +73,9 @@ server:
   port: 8080
 ```
 
-实际配置文件名、位置、profile 和导入来源可以调整，不是只能硬编码一种路径。多来源配置存在优先级，避免把同一个键散落多处后凭印象判断生效值。[Spring Boot 外部配置说明](https://docs.spring.io/spring-boot/3.3/reference/features/external-config.html)
+实际配置文件名、位置、profile 和导入来源可以调整，不是只能硬编码一种路径。多来源配置存在优先级，避免把同一个键散落多处后凭印象判断生效值。[Spring Boot 外部配置说明](https://docs.spring.io/spring-boot/reference/features/external-config.html)
 
-Profile 是一组有名字的环境配置，例如 dev 表示开发环境；它不是自动替你创建一台服务器。Nacos 是项目采用的外部配置与服务发现系统；Data ID 标识配置文件，Namespace 和 Group 参与隔离、分组。具体导入哪份配置，由每个应用的导入规则和环境参数共同决定。
+Profile 是一组有名字的环境配置，例如 dev 表示开发环境；它不是自动替你创建一台服务器。Nacos 是项目采用的外部配置与服务发现系统；Data ID 标识配置文件，Namespace 和 Group 参与隔离、分组。具体导入哪份配置，由每个应用的导入规则和环境参数共同决定。动手区分“追加外部目录”和“替换默认位置”，见 [Nacos 配置分层练习](Nacos.md#nacos-config-layers)。
 
 ## 5. 从 Web 到数据库的开发顺序
 
@@ -162,7 +162,7 @@ common 和 Starter 不需要应用启动类或可执行 Jar 的 repackage；必�
 
 ## 7. 当前服务如何使用 common
 
-`hhjava-service/pom.xml` 已声明 `hhjava-common`，user 和 backup-file 通过继承获得依赖，无需重复填写版本。common 中各项能力仍按自己的自动配置条件生效。
+`hhjava-service/pom.xml` 已声明 `hhjava-common`，user、fund 和 backup-file 通过继承获得依赖，无需重复填写版本。common 中各项能力仍按自己的自动配置条件生效。
 
 `ServletExceptionAutoConfiguration` 不依赖消费方扫描 `com.hh.common`。网关采用 WebFlux，使用自己的响应式认证错误处理器。
 

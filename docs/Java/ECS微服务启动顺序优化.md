@@ -1,6 +1,8 @@
 # ECS 微服务启动顺序优化
 
-目标：让 hhjava 等基础设施就绪后，再依次启动微服务，降低多个 JVM（Java Virtual Machine，Java 虚拟机）同时初始化造成的 CPU 高峰。
+目标：等基础设施就绪后，再依次启动微服务，降低多个 JVM（Java Virtual Machine，Java 虚拟机）同时初始化造成的 CPU 高峰。
+
+以下是独立的 systemd 练习。已有启动门控的服务不要再叠加本例的顺序与脚本，否则可能形成循环依赖。检查基础设施就绪后，仍要检查各应用的 [Nacos 配置及读取权限](Nacos.md#nacos-config-layers)。
 
 ## 方案
 
