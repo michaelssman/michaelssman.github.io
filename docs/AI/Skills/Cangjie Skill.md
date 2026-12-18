@@ -12,6 +12,32 @@
 
 例如，审查意见可以具体到一行文案：“‘立即注册’按钮下的‘点击按钮完成注册’重复了，可以删。如果表单要求密码至少 8 位，就把这个要求留在密码框旁，方便用户第一次填写时就看到。”
 
+## 安装与自检
+
+1. 从[官方发布页](https://github.com/kangarooking/cangjie-skill/releases/latest)下载通用 Skill ZIP 和对应的 `.sha256` 文件，保存在同一目录。使用作者发布的安装附件。
+2. 在下载目录执行 `shasum -a 256 -c cangjie-skill-2.5.0.zip.sha256`，将文件名换成实际下载的校验文件名。显示 `OK` 后解压。
+3. 将含 `SKILL.md`、`scripts/`、`methodology/` 的整个 `cangjie-skill/` 目录放入 [Codex 用户技能目录](Agent%20Skills.md#codex)。已有同名目录时先检查本地修改，避免覆盖。
+
+脚本需要 [Python 3.10+ 和 PyYAML](https://github.com/kangarooking/cangjie-skill/blob/main/README.zh-CN.md)。以下以安装在 `~/.codex/skills/` 为例。先检查实际运行脚本的解释器，再用同一解释器执行自检。
+
+```bash
+skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/cangjie-skill"
+py="$(command -v python3)"
+"$py" -c 'import sys; print(sys.executable, sys.version.split()[0]); import yaml; print(yaml.__version__)'
+"$py" "$skill_dir/scripts/cangjie.py" doctor
+```
+
+如果 Python 低于 3.10，或提示找不到 `yaml`，把 `py` 改为已有的、安装了 PyYAML 的 Python 3.10+ 解释器路径。例如，在已通过 Homebrew 安装 MkDocs Material 的 Apple Silicon Mac 上，可以检查它的运行环境。
+
+```bash
+py="/opt/homebrew/opt/mkdocs-material/libexec/bin/python"
+"$py" "$skill_dir/scripts/cangjie.py" doctor
+```
+
+确认版本符合要求且输出 `doctor: PASS` 后，编译和验证都用同一个 `"$py"`。无需更改系统 Python。`tiktoken` 和 `jsonschema` 缺失不影响基础自检，完整回归测试需要 `jsonschema`。
+
+个人 Skills 仓库中的定制版在运行脚本前还会检查 Python 版本和 PyYAML。重新下载官方包时，先比较本地改动。新开 Codex 会话，输入 `/skills` 确认可以找到 `cangjie-skill`。
+
 ## 第一次怎么用
 
 1. 在 Codex 中打开一个存放资料和产物的工作目录。准备可读的书籍 PDF、EPUB、TXT、长文章或课程转写稿。视频和播客先准备字幕或逐字稿。保留章节、页码或时间标记，方便追溯方法的出处。
@@ -36,16 +62,3 @@
 让 Codex 给出编译产物的实际路径，然后交给它一个**原材料以外的新例子**。例如，提供另一张注册页截图，请它指出需要调整的字段、说明触发了哪条规则，并标出出处。把结果与原文核对，特别留意它有没有把作者的建议套用到了不适合的页面。编译器会检查技能格式和文件引用，实例测试用来判断这套方法能否解决你的实际问题。
 
 验收满意、准备跨项目复用时，再告诉 Codex：“把刚才通过验收的技能安装到我的用户技能目录，告诉我它在 `SKILL.md` 中的实际名称。” 下次在对话中输入 `$实际技能名` 并附上新的任务材料即可。要从另一本书提取方法时，再调用 `$cangjie-skill`。
-
-## 安装与自检
-
-本机 Codex 用户目录为 `~/.codex/skills/cangjie-skill/`，安装的是官方 **v2.5.0 通用 Skill ZIP**（2026-09-13 更新）。换电脑时，从发布页下载 `cangjie-skill-2.5.0.zip` 和同名的 `.sha256` 文件，放入同一目录。在该目录执行 `shasum -a 256 -c cangjie-skill-2.5.0.zip.sha256`，显示 `OK` 后解压，把包含 `SKILL.md`、`scripts/` 和 `methodology/` 的整个 `cangjie-skill/` 目录放进 Codex 用户技能目录。打开 Codex 新会话即可调用。[官方发布包](https://github.com/kangarooking/cangjie-skill/releases/tag/v2.5.0)
-
-本地脚本需要 Python 3.10 或以上版本及 PyYAML。本机默认的 `python3` 是 3.9.6，可以在 macOS 终端使用已有的 Python 3.13 环境运行自检，出现 `PASS` 表示所需依赖可用。让 Codex 执行编译或验证脚本时，也可以指定这一解释器。
-
-```bash
-/opt/homebrew/opt/mkdocs-material/libexec/bin/python -B \
-  "$HOME/.codex/skills/cangjie-skill/scripts/cangjie.py" doctor
-```
-
-换到另一台电脑时，将命令中的解释器路径换成那台电脑上已装好 PyYAML 的 Python 3.10+ 路径。自检中 `tiktoken` 和 `jsonschema` 属于可选依赖。
