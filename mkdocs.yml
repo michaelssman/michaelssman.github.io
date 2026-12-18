@@ -438,7 +438,21 @@ nav:
     - 数据库/事务Transaction.md
   - AI:
     - AI/Claude.md
+    - AI/扩展能力.md
+    - Skills:
+      - AI/Skills/Agent Skills.md
+      - AI/Skills/Cangjie Skill.md
+      - AI/Skills/Caveman.md
+      - AI/Skills/Herdr Skill.md
+      - AI/Skills/Orca Skills.md
+      - AI/Skills/Skills目录接入GitHub仓库.md
+    - Plugins:
+      - AI/plugins/Plugins.md
+      - AI/plugins/Ponytail.md
+      - AI/plugins/Herdr 插件.md
+      - AI/plugins/Neovim 插件.md
     - AI/MCP.md
+    - AI/Claude-Code-and-Codex-Hooks.md
     - AI/技巧.md
     - Agent:
       - AI/Agent/Subagents.md
@@ -446,7 +460,6 @@ nav:
       - AI/Agent/Java与Flutter多Agent协作配置.md
       - AI/Agent/智能体开发新需求.md
       - AI/Agent/AI代码审查与交付流程.md
-    - AI/Claude-Code-and-Codex-Hooks.md
     - CodeX:
       - AI/CodeX/Codex.md
       - AI/CodeX/Codex CLI项目目录迁移与会话恢复指南.md
@@ -464,14 +477,7 @@ nav:
       - AI/Terminal/Ghostty.md
       - AI/Terminal/zoxide.md
       - AI/Terminal/Shell工具.md
-    - Skills:
-      - AI/Skills/Agent Skills.md
-      - AI/Skills/Cangjie Skill.md
-      - AI/Skills/Caveman.md
-      - AI/Skills/Skills目录接入GitHub仓库.md
     - AI/Appium.md
-    - plugins:
-      - AI/plugins/Ponytail.md
     - OMP:
       - AI/OMP/OMP.md
       - AI/OMP/模型角色配置.md

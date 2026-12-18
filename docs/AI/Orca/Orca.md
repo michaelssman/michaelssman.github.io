@@ -86,11 +86,11 @@ Diff 面板常用键如下；快捷键作用于当前聚焦的差异视图。[�
 
 ### CLI 与定时任务
 
-需要让 Agent 创建工作树、分派任务和收集结果时，先按[编排](Orchestration.md)安装 Orca CLI、`orca-cli` 和 `orchestration` 技能，命令以本机版本的指南为准。
+需要分派开发和评审任务时，先[注册 CLI](Orchestration.md#orca-cli)，再按 [Orca Skills](../Skills/Orca%20Skills.md) 选择工作树操作、任务编排或桌面操作技能。
 
 视频中还用命令行查看工作区状态。已安装 Orca CLI、且桌面端已选中目标工作区时，在终端运行 `orca snapshot --worktree active --json`，可以读取当前工作区的快照，供脚本判断下一步。[CLI 命令参考](https://orca.dev/docs/cli/reference)
 
-要让 Agent 操作桌面应用，可以按需使用 Orca 的 `computer-use` 技能。要让支持 MCP 的 Agent 调用外部工具，在 **Settings → Integrations → MCP** 登记对应的服务端点。[技能与 MCP](https://orca.dev/docs/cli/skills)
+要给指定的 Agent 或工作区接入外部工具，见 [Orca 管理 MCP 连接](../MCP.md#orca-mcp)。
 
 定期巡检可在 **Automations** 中配置：
 

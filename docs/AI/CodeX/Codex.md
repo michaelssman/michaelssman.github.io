@@ -4,27 +4,26 @@
 
 ## 目录
 
-1. [Codex 是什么](#1-codex-是什么)
-2. [模型选择](#2-模型选择)
-3. [CLI 常用工作流](#3-cli-常用工作流)
-4. [斜杠命令速查](#4-斜杠命令速查)
-5. [权限、沙箱与安全边界](#5-权限沙箱与安全边界)
-6. [AGENTS.md 项目指令](#6-agentsmd-项目指令)
-7. [Skills、Plugins](#7-skillsplugins)
-8. [Codex App 重点能力](#8-codex-app-重点能力)
-9. [实践建议与避坑](#9-实践建议与避坑)
+1. [Codex 是什么](#1-codex)
+2. [模型选择](#2-model)
+3. [CLI 常用工作流](#3-cli)
+4. [斜杠命令速查](#4-commands)
+5. [权限、沙箱与安全边界](#5-permissions)
+6. [AGENTS.md 项目指令](#6-agentsmd)
+7. [Codex App 重点能力](#7-codex-app)
+8. [实践建议与避坑](#8-practice)
 
 ---
 
 ## 1. Codex 是什么
 
-- **它可以被定制**：通过 `AGENTS.md`、`config.toml`、Skills、插件、子智能体和自动化任务，让 Codex 更贴近个人或团队工作流。
+Codex 可以通过 `AGENTS.md` 和 `config.toml` 设置项目规则与运行环境，也能使用子智能体和自动化任务。需要复用工作流、安装插件或接入外部工具时，见 [Skill、Plugin 与 MCP 怎么选](../扩展能力.md)。
 
-Codex 的 CLI、桌面端与 IDE 扩展共享`~/.codex/config.toml`。
+Codex 的 CLI、桌面端与 IDE 扩展共享 `~/.codex/config.toml`。
 
 ---
 
-## 2. 模型选择
+## 2. 模型选择 { #2-model }
 
 配置默认模型可写入 `~/.codex/config.toml`：
 
@@ -272,7 +271,7 @@ codex -C "$WORKTREE_B_DIR"
 
 ---
 
-## 4. 斜杠命令
+## 4. 斜杠命令 { #4-commands }
 
 | 命令 | 用途 |
 | --- | --- |
@@ -296,10 +295,11 @@ codex -C "$WORKTREE_B_DIR"
 | `/diff` | 查看 Git diff，包括未跟踪文件 |
 | `/approve` | 对最近一次 auto review 拒绝的动作允许重试一次 |
 | `/init` | 为当前目录生成 `AGENTS.md` scaffold |
-| `/skills` | 浏览和使用本地 Skills |
-| `/plugins` | 浏览、安装、启用或管理插件 |
+| `/skills` | 查找并调用 [Agent Skills](../Skills/Agent%20Skills.md#codex) |
+| `/plugins` | 安装和管理 [Codex 插件](../plugins/Plugins.md) |
+| `/mcp` | 查看 [MCP 服务器与工具](../MCP.md#codex-mcp) |
 | `/apps` | 浏览 app/connectors，并把 `$app-slug` 插入提示 |
-| `/hooks` | 查看和管理 lifecycle hooks |
+| `/hooks` | 查看和管理 [Hooks](../Claude-Code-and-Codex-Hooks.md) |
 | `/agent` | 切换/查看子智能体线程 |
 | `/side` 或 `/btw` | 开启临时侧边对话，不打断主线 |
 | `/new` | 在同一 CLI 会话里开启新对话 |
@@ -337,7 +337,7 @@ codex -C "$WORKTREE_B_DIR"
 
 然后取消 `project-name`，启用 `thread-title`，按 `Enter` 保存。
 
-## 5. 权限、沙箱与安全边界
+## 5. 权限、沙箱与安全边界 { #5-permissions }
 
 Codex 的安全模型由两层共同组成：
 
@@ -402,73 +402,13 @@ Codex 每次启动或每个 TUI 会话开始时构建 instruction chain：
 
 ---
 
-## 7. Skills、Plugins
+## 7. Codex App 重点能力 { #7-codex-app }
 
-### 7.1 Skills
-
-Skills 用来给 Codex 增加任务专用能力、领域知识和可复用流程。一个 Skill 是一个目录，至少包含 `SKILL.md`：
-
-```text
-my-skill/
-  SKILL.md       # 必需：metadata + instructions
-  scripts/       # 可选：可执行脚本
-  references/    # 可选：参考文档
-  assets/        # 可选：模板、图片、资源
-  agents/
-    openai.yaml  # 可选：UI metadata、依赖、触发策略
-```
-
-`SKILL.md` 必须包含：
-
-```markdown
----
-name: skill-name
-description: Explain exactly when this skill should and should not trigger.
----
-
-Skill instructions for Codex to follow.
-```
-
-触发方式：
-
-- 显式触发：在 CLI / IDE 中使用 `/skills` 或输入 `$skill-name`。
-- 隐式触发：任务匹配 `description` 时由 Codex 自动选择。
-
-Skill 存放位置：
-
-| Scope | 位置 | 用途 |
-| --- | --- | --- |
-| Repo | `$CWD/.agents/skills` 到 `$REPO_ROOT/.agents/skills` | 仓库或子目录专用技能 |
-| User | `$HOME/.agents/skills` | 个人通用技能 |
-| Admin | `/etc/codex/skills` | 机器或容器内共享技能 |
-| System | Codex 内置 | OpenAI 随 Codex 提供的技能，如 skill creator |
-
-### 7.2 Plugins
-
-插件是 Codex 的可安装分发单元，可以打包：
-
-- Skills
-- App integrations
-- 生命周期 hooks
-- 展示资产和 marketplace metadata
-
-使用上：
-
-- App 里从 Plugins 页面浏览和安装。
-- CLI 里输入 `/plugins` 打开插件浏览器。
-- 安装后可以让 Codex 自行选择，也可以用 `@plugin` 明确指定。
-
-自己构建插件时，官方建议优先使用 `@plugin-creator`。最小插件需要 `.codex-plugin/plugin.json` manifest。
-
----
-
-## 8. Codex App 重点能力
-
-### 8.1 线程与项目
+### 7.1 线程与项目
 
 Codex App 是面向并行线程的桌面体验。一个项目类似在特定目录启动一个 Codex 会话。多个项目或多个包建议拆成独立项目，让 sandbox 边界更清晰。
 
-### 8.2 Review pane
+### 7.2 Review pane
 
 Review pane 展示 Git 仓库中的改动，不只展示 Codex 改的内容，还包括用户自己改的和其他未提交改动。
 
@@ -487,7 +427,7 @@ Review pane 展示 Git 仓库中的改动，不只展示 Codex 改的内容，�
 
 CLI 中 `/review` 的结果也可以在 App review pane 中以内联评论形式显示。
 
-### 8.3 Automations
+### 7.3 Automations
 
 Automations 用于定期运行后台任务。适合：
 
@@ -499,9 +439,9 @@ Automations 用于定期运行后台任务。适合：
 
 ---
 
-## 9. 实践建议与避坑
+## 8. 实践建议与避坑 { #8-practice }
 
-### 9.1 推荐工作流
+### 8.1 推荐工作流
 
 1. **从小任务开始**：先让 Codex 解释项目、定位文件、列出风险，再让它修改。
 2. **先 Plan 再做大改动**：复杂任务用 `/plan`，确认路线后再执行。
@@ -511,7 +451,7 @@ Automations 用于定期运行后台任务。适合：
 6. **用最小权限跑任务**：默认使用 sandbox；只有隔离环境或明确需要时才用 `danger-full-access`。
 7. **需要外部知识时使用 Web Search 或可信数据源**：不要让模型凭记忆猜 API、版本或产品行为。
 
-### 9.2 常见误区
+### 8.2 常见误区
 
 - ❌ 把 Codex 当一次性代码生成器。
   ✅ 更好的方式是“计划 → 修改 → 验证 → review → 反馈 → 迭代”。

@@ -302,116 +302,9 @@ herdr integration status
 | `idle` | 已查看，等待下一条提示词 |
 | `unknown` | 无法可靠判断，不能据此认定完成 |
 
-## 6. 用 Herdr skill 分派任务
+要让主 Agent 在其他面板派发任务，见 [Herdr Skill](../Skills/Herdr%20Skill.md)。要让标签和面板自动显示会话名，见 [Herdr 插件 Auto Title](../plugins/Herdr%20插件.md)。
 
-Skill 是操作说明：主 Agent 读取后，可以通过 CLI 创建面板、启动另一个 harness、传递任务、等待状态变化并读取结果。
-
-适合的分工包括：规划 → 实现 → 评审；让另一种模型给第二意见；在旁边运行测试或开发服务器。视频还展示通过 CLI 在面板间传递消息，子任务完成后通知协调者继续；这需要委派流程显式安排消息与等待，不是任意 Agent 完成都会自动唤醒其他 Agent。Herdr 提供控制与通信能力，任务拆分和最终验收仍由主 Agent 和用户决定。
-
-### 6.1 安装与更新
-
-本次已在 Codex 技能目录安装与本机版本一致的官方 `herdr/SKILL.md`，并与 `herdr --skill` 输出核对。新技能会在后续对话轮次可用；已经运行的其他 Agent 若未发现它，可在任务结束后新开会话。
-
-以后无需额外下载工具，也可以从本机二进制导出官方技能；若目录已经有自己的修改，先备份和比较：
-
-```bash
-mkdir -p "$HOME/.codex/skills/herdr"
-herdr --skill > "$HOME/.codex/skills/herdr/SKILL.md"
-```
-
-作者的通用安装方法为 `npx skills add herdrdev/herdr --skill herdr -g`。
-
-Integration、Skill、Plugin 三者独立：集成负责会话关联，技能教 Agent 操作 Herdr，插件给 Herdr 增加自动命名等功能。
-
-### 6.2 可直接交给 Agent 的描述
-
-在 **Herdr 面板内启动的 Codex** 中输入：
-
-```text
-使用 Herdr skill，在当前项目旁边创建一个面板，启动名为 reviewer 的 Codex。
-让它只审核当前 Git diff，重点检查正确性、兼容性和测试遗漏，不修改文件。
-保留我的焦点，等待它完成，读取结果后由你核查，最后向我报告有效问题。
-遇到需要授权的操作先汇报；不要关闭现有面板或停止 Herdr Server。
-```
-
-实际开发时给清楚的任务范围、文件归属和验收标准。先用一个开发 Agent + 一个只读评审 Agent 熟悉流程，再增加并发。每种需要主动操作 Herdr 的 harness 也必须加载该技能。本机 OMP 的 `skills.enableCodexUser = true`，复用 `~/.codex/skills/herdr`，不再重复安装同名副本。
-
-### 6.3 理解底层命令
-
-只在 Herdr 管理的面板中操作，先检查环境：
-
-```bash
-if [ "${HERDR_ENV:-}" = 1 ]; then
-  herdr agent list
-  herdr pane split --current --direction right --cwd "$PWD" --no-focus
-else
-  printf "%s\n" "请先在 Herdr 面板内启动 Agent，不在外部接管当前会话。"
-fi
-```
-
-`split` 返回 JSON，其中 `result.pane.pane_id` 是新面板 ID。后续必须使用返回的真实值，不能照抄示例中的 `w1:p2`：
-
-```bash
-# 将下面的实际面板ID替换为 split 返回值
-herdr agent start reviewer --kind codex --pane "实际面板ID"
-herdr agent prompt reviewer "只审核当前 Git diff，不修改文件。" --wait --timeout 120000
-herdr agent read reviewer --source recent-unwrapped --lines 120
-```
-
-Pane 命令控制普通终端，例如测试与开发服务器；Agent 命令还会检查智能体身份和工作状态。`--no-focus` 保留用户焦点，`--wait` 等待 idle、done 或 blocked；后两种情况的含义要结合实际输出判断。
-
-## 7. Auto Title 自动命名
-
-这是作者配套指南补充的第三方 Herdr 插件，用本地会话信息命名标签，不调用额外 LLM。当前插件默认模式在首次启动可能重命名已有 Pane，因此本机先设保护模式：
-
-```bash
-mkdir -p "$HOME/.config/herdr-auto-title"
-```
-
-在 `~/.config/herdr-auto-title/config.env` 写入：
-
-```dotenv
-HERDR_AUTO_TITLE_SESSION_ONLY=true
-```
-
-再安装稳定分支并启动插件：
-
-```bash
-herdr plugin install kryptamine/herdr-auto-title --ref stable
-herdr plugin action invoke herdr.auto-title.restart
-herdr plugin list
-```
-
-本次稳定版为 **0.22.2**。普通下载入口超时，Go 构建依赖站也连接超时，因此从 GitHub 官方 Releases API 下载程序与 `SHA256SUMS`，同时核对 SHA-256 和 API digest。随后下载相同版本的官方源码，使用 Herdr 官方支持的本地插件加载方式：
-
-```text
-~/.local/share/herdr-plugins/herdr-auto-title-v0.22.2/
-├─ herdr-plugin.toml   官方版本清单
-├─ herdr-auto-title    已校验的 macOS arm64 发布程序
-└─ …                  同版本官方源码与许可证
-```
-
-```bash
-herdr plugin link "$HOME/.local/share/herdr-plugins/herdr-auto-title-v0.22.2"
-herdr plugin action invoke herdr.auto-title.restart
-herdr plugin list
-```
-
-`plugin link` 不运行构建命令，因此必须先放好已校验的可执行程序。
-
-此模式只镜像 Agent 已有的会话名称，没有可用名称时保留现状，保护原来的手工命名。普通 Shell 不会自动改成目录或进程名称；这与作者默认模式不同。`prompt_new_tab_name = false` 省去新建标签时的命名弹窗；手工重命名仍可以使用。
-
-**本次是本地链接安装，`plugin update` 不会更新它。** 网络恢复后，可转为 GitHub 托管安装，保留自动命名配置：
-
-```bash
-herdr plugin unlink herdr.auto-title
-herdr plugin install kryptamine/herdr-auto-title --ref stable
-herdr plugin action invoke herdr.auto-title.restart
-```
-
-转为托管安装后，未来才使用 `herdr plugin update herdr.auto-title`，随后执行 restart。若安装失败，重新 `plugin link` 上面的已有目录即可恢复注册。停用时执行 `herdr plugin disable herdr.auto-title`；它不删除源码和配置。
-
-## 8. 离开、关闭、恢复与升级
+## 6. 离开、关闭、恢复与升级
 
 | 目的 | 操作 | 结果 |
 | --- | --- | --- |
@@ -437,7 +330,7 @@ herdr integration status
 
 若以后使用远程服务器，可在普通终端运行 `herdr --remote 你的SSH别名`，此时界面在本机，面板进程在远端。先确认普通 SSH 能登录；本机这次没有配置远程机器。[SSH 与持久化](https://herdr.dev/tui/docs/persistence-remote/)
 
-## 9. 配置记录与排查
+## 7. 配置记录与排查
 
 日常开始工作：在终端运行 `herdr` → `Cmd+K` 找项目 → 新建标签 → 确认项目目录 → 运行 `codex` 或 `omp`。
 

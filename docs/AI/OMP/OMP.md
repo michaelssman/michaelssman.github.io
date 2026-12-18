@@ -99,24 +99,21 @@ mkdir -p "$HOME/.omp/agent"
 ```yaml
 tools:
   approvalMode: write
-skills:
-  enableCodexUser: true
 ```
 
-- `write`：主会话自动批准读写类工具，执行命令、派工等执行类工具需要审批；显式工具策略可能进一步改变结果。
-- `enableCodexUser`：发现已有 `~/.codex/skills`，复用 Git 等工作流指令。它不会直接导入整套 Codex 插件、登录态和权限配置，也不保证每个依赖专属工具的 skill 都能运行。
+`write` 让主会话自动批准读写类工具，执行命令、派工等执行类工具需要审批。显式工具策略可能进一步改变结果。要沿用 Codex 中的 Git 等工作流，按[在 OMP 中复用技能](../Skills/Agent%20Skills.md#omp)配置并验证。
 
 创建 `~/.omp/agent/RULES.md`，引用现有个人规则：
 
 ```markdown
 # 个人协作规范
 
-默认使用简体中文。开始任务前读取并遵循 `/Users/michael/.codex/AGENTS.md`；涉及代码、脚本、配置或文档时，按该文件的适用条件读取工程规范与文档维护规范。
-保留用户已有改动。不要读取或输出无关凭据；安装、登录、配置内容不得包含明文密钥。任务涉及的 Git、发布、真实数据修改和收费操作以用户明确授权为准。
-这些是行为规范；OMP 的工具审批、额外工作目录和角色工具列表不构成操作系统沙箱。
+默认使用简体中文。遵循 `~/.codex/AGENTS.md` 的个人规范。已设置 `CODEX_HOME` 时从该目录读取。进入项目时读取仓库及目标目录适用的 `AGENTS.md`，由项目入口按任务引用工程、文档等分册。
+
+保留用户改动，不读取无关凭据，不在配置、交付或日志中写入明文密钥。Git 写操作、发布、真实数据修改和收费操作须有明确授权。OMP 工具审批、额外工作目录和角色工具列表不能替代系统级隔离。
 ```
 
-`RULES.md` 是持续提供给 Agent 的行为规则。它复用个人规范，不复制工程和文档规范全文。
+个人偏好集中在全局入口。工程与文档分册由各项目的 `AGENTS.md` 引用，普通问答无需加载整套规范。
 
 ## 4. 接入 Java／Flutter 协作目录
 
@@ -151,13 +148,11 @@ workspace:
 ```markdown
 # OMP 协作入口
 
-本会话运行在 OMP。先读取 `/Users/michael/Documents/app-management/AGENTS.md` 与 `docs/current-iteration.md`，沿用其中的产品、原型、交付审核节点及文件写入分工。用户已有批准继续有效。
-AGENTS.md 中的 `agent_type` 是 Codex 调用方式；在 OMP 中使用 `task` 工具的 `agent` 字段，按需选择 `.omp/agents/` 中的 product、designer、backend、flutter、reviewer。主 Agent 是用户唯一日常入口，简单任务不必派工。
-角色入口引用 `.codex/agents/<角色>.toml` 中的职责说明；这是复用指令内容，不代表 OMP 执行 Codex 的配置或权限模型。每个子 Agent 必须先读取对应职责文件、个人规范、协作规范、当前迭代以及目标项目的适用规范，再开展任务。不要依赖父会话的 AGENTS.md 自动继承。
-派工写清目标、已批准范围、实际工作目录、可修改文件、依赖、验收条件和回报格式。子 Agent 不再派工；不修改共享迭代记录，不提交、推送或发布。
-本协调目录不属于 Git 仓库，当前未启用 OMP 自动任务隔离。Java 和 Flutter 仍使用各自仓库；命令明确进入 hhjava、flutter_01 或 flutter_package。额外工作目录不限制其他路径的访问；同一文件同时只能有一个写入者。
-如果用户明确安排独立 worktree，使用其实际路径并保留审核节点；不要自行把两个仓库合并，也不要假定从协调目录派工会自动创建隔离工作树。
-designer 先确认当前可用设计工具与文件权限；Figma 不可用时按原职责交付本地 HTML 原型，不能把 Codex 已授权等同于 OMP 已接通。reviewer 核对可复现证据，未经实际执行不得声称验证通过。
+先读取协作目录的 `AGENTS.md`，按其入口加载适用规则。各子 Agent 独立读取全局、协作和目标项目规则，不假定已继承父会话的指令。
+
+- OMP 支持时，用 `task` 的 `agent` 字段选择 `.omp/agents/` 下的角色。角色不可用时，按 `AGENTS.workflow.md` 的派工规则处理，保留对应角色的工具限制。
+- 仅复用 `.codex/agents/<角色>.toml` 中的职责说明。工具与权限以当前 OMP 会话为准，使用 Figma 前确认连接和目标文件权限。
+- 协作目录不属于 Git 仓库，额外工作目录不会隔离其他路径。Java 和 Flutter 使用各自仓库或分配的实际 worktree，不合并仓库，不假定 OMP 自动隔离任务。
 ```
 
 OMP 子 Agent 不自动继承名为 `AGENTS.md` 的上下文文件，所以这里及各角色入口显式要求读取。[任务上下文限制](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/tools/task.md#gotchas)。
@@ -224,7 +219,7 @@ print('已创建五个 OMP 角色入口')
 PY
 ```
 
-以后修改职责时维护原 TOML；角色名称、描述或工具列表变化时同步 Markdown 入口。`spawns: []` 禁止角色继续委派。工具列表仅限制内置工具，后续接入的 MCP／扩展工具可能追加；reviewer 的 bash 可运行测试，也具有执行命令的能力。[官方角色契约](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/task-agent-discovery.md)。
+以后修改职责时维护原 TOML；角色名称、描述或工具列表变化时同步 Markdown 入口。`spawns: []` 禁止角色继续委派。工具列表仅限制内置工具，接入 [MCP](../MCP.md) 或扩展后还要检查实际可用工具；reviewer 的 bash 可运行测试，也具有执行命令的能力。[官方角色契约](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/task-agent-discovery.md)。
 
 ## 5. 登录模型与首次启动
 
@@ -283,7 +278,7 @@ PY
 | 运行中子 Agent 的状态、对话和干预 | `Alt+A` |
 | 配置设置 | `/settings` |
 | 历史会话选择 | `/resume` |
-| 显式使用已有 skill | `/skill:git-commit-pull-push` 等；以实际发现的名称为准 |
+| 调用已有技能 | 见 [OMP 技能的发现与调用](../Skills/Agent%20Skills.md#omp) |
 | 查看当前快捷键 | `/hotkeys` |
 
 ## 7. 审批与能力边界
@@ -291,10 +286,10 @@ PY
 - **主会话与子 Agent 的审批不同。** 主会话采用 `write`；子 Agent 因没有交互审批界面，会使用 `yolo`。显式拒绝策略仍生效，需要交互确认的策略在无界面时会阻止执行。批准父任务前先检查其范围，不能假定子任务每条命令都会再次询问。
 - **行为规范不等于沙箱。** OMP 进程使用当前账户权限，额外目录、角色职责和工具审批都不提供与 Codex `workspace-write` 等价的操作系统隔离。
 - **本次未配置自动 worktree 合并。** 单仓库后续要使用隔离时，需要从该 Git 仓库启动，配置隔离能力，并给任务显式设置 `isolated: true`；不能从本协调目录自动隔离两个外部仓库。
-- **Figma 尚未接入 OMP。** 现有 Codex 插件授权不自动迁移。将来接入时使用官方远程 MCP，并分别核对授权、工具、设计 skills、文件权限和额度；当前 designer 可沿用本地 HTML 原型方案。
+- **设计工具。** 本例使用本地 HTML 原型。需要操作 Figma 时，先按 [OMP 的 MCP 接入与验证](../MCP.md#omp-mcp)核对连接和文件权限。
 - **未安装 Java 语言服务器或额外调试器。** 本配置通过现有 Maven／Flutter 命令开展验证，没有承诺后台 Agent 已获得 LSP 语义分析。需要时再按 [LSP 官方配置](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/lsp-config.md) 配置真实模块目录及语言服务器，并核对 `task.enableLsp`。
 
-来源：[审批模式](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/approval-mode.md)、[任务隔离](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/tools/task.md)、[MCP 配置](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/mcp-config.md)。
+来源：[审批模式](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/approval-mode.md)、[任务隔离](https://github.com/can1357/oh-my-pi/blob/v18.15.0/docs/tools/task.md)。
 
 ## 8. 检查配置
 
@@ -307,13 +302,12 @@ cd "/Users/michael/Documents/app-management"
 omp --version
 omp config path
 omp config get tools.approvalMode --json
-omp config get skills.enableCodexUser --json
 omp config get task.maxConcurrency --json
 omp config get task.maxRecursionDepth --json
 omp config get task.isolation.enabled --json
 omp config get workspace.additionalDirectories --json
 ```
 
-预期分别为已安装版本、全局配置目录、`write`、`true`、`3`、`1`、`false`、两个项目目录。配置命令不需要先发起模型对话。
+预期分别为已安装版本、全局配置目录、`write`、`3`、`1`、`false`、两个项目目录。配置命令不需要先发起模型对话。
 
 如果角色没有出现，检查启动目录、`.omp/agents/*.md` 的 frontmatter，以及被引用的职责文件是否存在。`omp agents` 没有 `list` 子命令；不要运行 `omp agents unpack` 来检查，它会写出内置角色文件。

@@ -2,32 +2,11 @@
 
 Ponytail 是面向编码 Agent 的提示词与技能插件，帮助 Codex 优先复用现有代码，以最少的必要改动完成任务。
 
-## Plugin、Skill、Hook 的区别
-
-**Ponytail 以 Plugin（插件）安装，插件内部包含多个 Skill（技能）和 Hook（钩子）。**
-
-| 类型 | 作用 | Ponytail 中的例子 |
-|---|---|---|
-| Plugin（插件） | 将相关能力打包，统一安装、启用、更新和卸载 | `ponytail@ponytail` 是整个插件 |
-| Skill（技能） | 通过 `SKILL.md` 向 Agent 提供完成特定任务的步骤与规则 | `ponytail-review` 用于评审改动，`ponytail-audit` 用于检查仓库 |
-| Hook（钩子） | 在指定事件发生时自动执行脚本 | `SessionStart` 在会话开始等事件发生时加载 Ponytail 模式 |
-
-Plugin 是安装与管理单位，Skill 提供任务流程，Hook 提供事件触发的自动操作。插件可以只包含部分能力，不要求同时包含 Skill 和 Hook。[OpenAI 插件架构说明](https://developers.openai.com/plugins/concepts/plugins)
-
-### 本机安装位置
-
-```text
-/Users/michael/.codex/plugins/cache/ponytail/ponytail/5.3.2/
-├── .codex-plugin/plugin.json       插件清单，声明技能和钩子的位置
-├── skills/                        6 个技能，各自包含 SKILL.md
-└── hooks/claude-codex-hooks.json   钩子事件及其脚本配置
-```
-
-本机的 `SessionStart`、`UserPromptSubmit`、`SubagentStart` 三个 Hook 已设为 `Trusted`；分别用于加载模式、跟踪模式切换、向子 Agent 提供 Ponytail 规则。默认模式为 `full`。
+在 Codex 中，`ponytail@ponytail` 是要安装的[插件](Plugins.md)。其中的 `ponytail-review` 等技能由你按需调用，钩子在会话开始、提交提示词或启动子智能体时执行。只想精简聊天回复时，可参考 [Caveman](../Skills/Caveman.md)。
 
 ## 1. 安装与启用
 
-在普通 Shell 或 Herdr 的 Shell 面板中检查环境：
+在普通 Shell 或 Herdr 的 Shell 面板中检查环境。
 
 ```bash
 codex --version
@@ -37,7 +16,7 @@ command -v node
 
 Codex 需支持 `plugin` 子命令。Ponytail 的生命周期 hooks 使用 Node.js，`node` 必须位于非交互 Shell 的 `PATH` 中；使用 nvm 等环境管理器时尤其需要检查。[安装要求](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md)
 
-在 **Shell 中**依次执行：
+先用 `codex plugin list` 查看已安装的插件。尚未安装时，在 Shell 中依次添加来源、安装插件并启动 Codex。已有同名市场时跳过第一条。
 
 ```bash
 codex plugin marketplace add DietrichGebert/ponytail
@@ -45,25 +24,25 @@ codex plugin add ponytail@ponytail
 codex
 ```
 
-进入 Codex 后，在 **Codex 输入框中**输入：
+在 Codex 输入框运行 `/hooks`，审阅脚本来源和执行内容，确认可信后再启用。新开会话，输入 `/skills` 查找 `ponytail`。可在终端执行 `codex plugin list --json`，核对版本和启用状态。
 
-```text
-/hooks
-```
+### 查看插件内容
 
-审阅并信任 Ponytail 的 hooks，以 `/hooks` 实际列表为准，然后创建新会话。
+使用默认 Codex 目录时，可以在 `~/.codex/plugins/cache/ponytail/ponytail/<版本>/` 查看以下文件。缓存由插件管理器维护。
+
+| 路径 | 用途 |
+| --- | --- |
+| `.codex-plugin/plugin.json` | [Ponytail 清单](https://github.com/DietrichGebert/ponytail/blob/main/.codex-plugin/plugin.json)，声明技能目录和钩子配置 |
+| `skills/<技能名>/SKILL.md` | 各项任务的执行步骤 |
+| `hooks/claude-codex-hooks.json` | [钩子配置](https://github.com/DietrichGebert/ponytail/blob/main/hooks/claude-codex-hooks.json)，`SessionStart` 加载模式，`UserPromptSubmit` 处理模式切换，`SubagentStart` 为子智能体提供规则 |
 
 ## 2. 日常使用
 
-启用后，直接向 Codex 描述编码任务。需要主动调用功能时，在 **Codex 输入框中**使用插件命名空间：
-
-- `ponytail-help`：查看命令说明。
-- `ponytail-review`：评审当前改动；可指定 `uncommitted`、`staged`、`branch` 或 PR 链接。
-- `ponytail-audit`：检查整个仓库，并按重要程度排列问题。
+启用后可以直接描述编码任务。要查看帮助，在 Codex 输入框输入 `$ponytail:ponytail-help`。要检查某次改动或整个仓库，见[代码逻辑评审](#review)。
 
 ### 切换强度
 
-在 Codex 输入框中选择一项：
+在 Codex 输入框中任选一条发送。
 
 ```text
 $ponytail:ponytail lite
@@ -81,9 +60,9 @@ $ponytail:ponytail off
 
 切换后观察回复确认。普通的 `lite/full/ultra/off` 切换不修改新会话默认值。[模式定义](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md#levels)、[切换实现](https://github.com/DietrichGebert/ponytail/blob/main/hooks/ponytail-mode-tracker.js)
 
-## 3. 代码逻辑评审
+## 3. 代码逻辑评审 { #review }
 
-`ponytail-review` 把代码逻辑正确性放在评审首位，会读取变更及相关调用方、被调用函数和测试，追踪数据流。重点检查：
+`ponytail-review` 把代码逻辑正确性放在评审首位，会读取变更及相关调用方、被调用函数和测试，追踪数据流。评审时优先检查以下问题。
 
 - 条件分支、空值、边界值、金额舍入等错误。
 - 修改是否破坏调用方，数据在调用链中是否正确传递。
@@ -92,12 +71,12 @@ $ponytail:ponytail off
 
 每个问题需要有具体触发场景、代码位置、影响和修复建议。默认只输出报告，不修改代码。[官方评审规则](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail-review/SKILL.md)
 
-按评审范围选择技能：
+按评审范围选择技能。在 Codex 输入框输入下表中的完整名称。
 
 | 技能 | 适用范围 |
 |---|---|
-| `ponytail-review` | 指定变更，例如未提交内容、暂存内容、需求分支或 PR；未指定时检查未提交变更，没有未提交变更则检查最近一次提交 |
-| `ponytail-audit` | 指定目录或整个仓库；大仓库优先深入高风险区域，并说明未检查的部分 |
+| `$ponytail:ponytail-review` | 可附加 `uncommitted`、`staged`、`branch` 或 PR 链接。未指定时检查未提交变更，没有未提交变更则检查最近一次提交 |
+| `$ponytail:ponytail-audit` | 指定目录或整个仓库；大仓库优先深入高风险区域，并说明未检查的部分 |
 
 `ponytail-audit` 同样检查逻辑正确性，默认只报告问题，不修改代码。[官方仓库审查规则](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail-audit/SKILL.md)
 
@@ -105,7 +84,7 @@ $ponytail:ponytail off
 
 业务逻辑需要结合需求文档、接口约定和预期行为评审。评审前提供对应资料的实际路径，并明确比较基准分支。
 
-在 **Codex 输入框中**使用下面的提示词；将 `develop` 替换为实际基准分支，并补充需求文档和接口约定的路径：
+在 **Codex 输入框中**发送以下请求。将 `develop` 替换为实际基准分支，并补充需求文档和接口约定的路径。
 
 ```text
 $ponytail:ponytail-review
@@ -120,7 +99,7 @@ $ponytail:ponytail-review
 
 ## 4. 默认配置与 Herdr 多标签
 
-不创建配置文件也能使用，默认模式为 `full`。需要明确设置新会话默认模式时，在 **Codex 输入框中**执行：
+默认模式为 `full`。若要明确设置新会话默认模式，在 **Codex 输入框中**运行以下命令。
 
 ```text
 $ponytail:ponytail default full
@@ -128,13 +107,13 @@ $ponytail:ponytail default full
 
 该命令只写默认配置，新会话采用，不切换当前模式。[默认模式设置实现](https://github.com/DietrichGebert/ponytail/blob/main/hooks/ponytail-mode-tracker.js)
 
-也可用 `PONYTAIL_DEFAULT_MODE` 环境变量，例如在 Shell 中为这次启动指定：
+在 Shell 中用环境变量为这次启动指定模式。
 
 ```bash
 PONYTAIL_DEFAULT_MODE=full codex
 ```
 
-也可在 `~/.config/ponytail/config.json` 中配置新会话的默认模式：
+也可以在 `~/.config/ponytail/config.json` 中设置默认模式。
 
 ```json
 {
@@ -160,13 +139,13 @@ Herdr 的多个标签和面板只要使用同一用户、同一个 `CODEX_HOME`�
 
 临时关闭 Ponytail，在 Codex 输入框执行 `$ponytail:ponytail off`。需要禁用插件时，在 Codex 中打开 `/plugins`，选中 Ponytail 后按空格切换启用状态。
 
-卸载插件，在 **Shell 中**执行：
+要卸载插件，在 **Shell 中**运行以下命令。
 
 ```bash
 codex plugin remove ponytail@ponytail
 ```
 
-不再需要该插件市场时，再移除市场：
+确认不再使用该插件市场后，可一并移除市场。
 
 ```bash
 codex plugin marketplace remove ponytail

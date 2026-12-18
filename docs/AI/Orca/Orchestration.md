@@ -1,8 +1,8 @@
 # Orca 多智能体编排（Orchestration）
 
-把需求交给一个主智能体，由它拆任务、启动执行智能体（worker）、收集结果，再交给你审核。只想把工作交给另一个智能体时，用 `orca-cli` 创建工作树并启动会话就够了。需要它回来报告结果，或需要按依赖安排开发、评审和测试时，用 `orchestration`。[官方编排指南](https://orca.dev/docs/cli/orchestration)
+把需求交给一个主智能体，由它拆任务、启动执行智能体（worker）、收集结果，再交给你审核。[官方编排指南](https://orca.dev/docs/cli/orchestration)
 
-## 1. 准备 CLI 和技能
+## 1. 注册并检查 CLI { #orca-cli }
 
 在 **Settings → General → Orca CLI** 注册命令行工具。保持 Orca 运行，在项目终端执行下面两条命令。第一条应打印 CLI 路径，第二条应返回运行状态。[官方 CLI 安装说明](https://orca.dev/docs/cli/overview#install--verify)
 
@@ -11,14 +11,9 @@ command -v orca
 orca status --json
 ```
 
-首次使用时安装两个技能。`orca-cli` 操作工作树和终端，`orchestration` 管理任务、派发和回报。最后一条命令可随时查看与本机 Orca 版本配套的完整指南。[官方技能安装说明](https://orca.dev/docs/cli/skills)
+准备让智能体操作 Orca 时，先按 [Orca Skills](../Skills/Orca%20Skills.md) 安装并检查 `orca-cli` 和 `orchestration`。只想自己在终端执行 CLI 命令时，可直接继续。
 
-```bash
-orca skills install --skill orca-cli --skill orchestration
-orca skills get orchestration --full
-```
-
-## 2. 实例：拆分登录重构，再交给另一位智能体评审
+## 2. 拆分登录重构并独立评审 { #login-review }
 
 ![Orca 将登录重构拆到 auth-pr-1 和 auth-pr-2 两个工作树](./assets/企业微信20261111-102106.png)
 
@@ -97,7 +92,7 @@ orca orchestration worker-start --environment local --task "$review_task" --work
 
 **选择新工作树的默认主机。** 在 Orca 界面里新建工作树时，可以到 **Settings → General → Workspaces → Default host for new worktrees** 设置默认位置。可以跟随当前工作区，也可以选择本机、已配对的 Orca 服务器或 SSH 主机。第 3 节的 CLI 示例显式使用 `--environment local`，把开发和评审派到本机。[v1.4.304 发布说明](https://github.com/stablyai/orca/releases/tag/v1.4.304)
 
-**跨主机派发。** 先用 `orca host list --json` 确认配对服务器，再用 `orca project setups --environment <服务器ID> --json` 找到由该服务器本机承载、状态为 `ready` 的 Git 仓库。新工作树用 `worker-start --on <服务器ID> --worktree new-top-level --repo id:<repoId>` 并指定任务与智能体。后续查询或发消息按 Dispatch ID 路由。完整步骤可运行 `orca skills get orchestration --reference placement-and-remote`。[跨主机 worker](https://orca.dev/docs/cli/orchestration#federated-workers-optional)
+**跨主机派发。** 先用 `orca host list --json` 确认配对服务器，再用 `orca project setups --environment <服务器ID> --json` 找到由该服务器本机承载、状态为 `ready` 的 Git 仓库。新工作树用 `worker-start --on <服务器ID> --worktree new-top-level --repo id:<repoId>` 并指定任务与智能体。后续查询或发消息按 Dispatch ID 路由。完整步骤见[查看配套指南](../Skills/Orca%20Skills.md#guides)。[跨主机 worker](https://orca.dev/docs/cli/orchestration#federated-workers-optional)
 
 **异常恢复。** 终端断开或回报超时时，先用 `worker-show` 确认原 worker 是否还在运行，避免重复执行。收到 `release_pending` 或 `release_unknown` 时按返回的恢复提示处理。`orca orchestration reset --all` 会清除整个运行时的编排状态，也会影响其他协调者；单个任务出错时从 `dispatch-show` 和 `worker-read` 开始排查。[恢复与清理](https://orca.dev/docs/cli/orchestration#recovery)
 

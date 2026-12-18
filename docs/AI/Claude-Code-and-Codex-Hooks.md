@@ -51,7 +51,7 @@ project/
 | --- | --- | --- |
 | 用户级配置 | `~/.claude/settings.json` | `~/.codex/hooks.json`、`~/.codex/config.toml` |
 | 项目级配置 | `.claude/settings.json`、`.claude/settings.local.json` | `.codex/hooks.json`、`.codex/config.toml` |
-| 插件配置 | `hooks/hooks.json` | `hooks/hooks.json` |
+| [插件配置](plugins/Plugins.md) | 默认 `hooks/hooks.json` | 默认 `hooks/hooks.json`，也可由[插件清单](https://learn.chatgpt.com/docs/hooks)指定 |
 | 正式支持的 Handler | `command`、`http`、`mcp_tool`、`prompt`、`agent` | `command`、`mcp_tool`；`prompt`、`agent` 目前会被解析但跳过 |
 | 事件范围 | 较完整，包含文件、任务、模型切换、通知、MCP 交互等事件 | 当前集中在会话、提示词、工具、压缩、子智能体和结束事件 |
 | `/hooks` | 查看已加载 Hook，主要是只读浏览器 | 查看、信任、禁用或重新启用非托管 Hook |
@@ -124,7 +124,7 @@ Claude Code 当前还提供更多事件，主要包括：
 1. 使用 `jq` 或语言自带的 JSON 解析器，不要截取字符串解析 JSON。
 2. 对可选字段提供默认值，例如 `.tool_input.command // ""`。
 3. 使用输入中的 `cwd` 或 Git 仓库根目录，不依赖某个客户端独有的环境变量。
-4. MCP 工具通常使用 `mcp__<server>__<tool>` 命名，可通过工具类事件匹配。
+4. 需要匹配外部工具或调用 `mcp_tool` 时，见 [Hook 与 MCP 的配合](MCP.md#claude-hooks-mcp)。
 
 Codex 还会提供 `model`、`turn_id` 等扩展字段，但共享脚本不应把它们设为必需字段。
 
@@ -302,7 +302,6 @@ Codex 工具匹配还需要注意：
 
 - Shell 与统一命令执行工具会规范为 `Bash`。
 - `apply_patch` 的规范名称是 `apply_patch`，同时兼容 `Edit`、`Write` 别名。
-- MCP 工具使用 `mcp__server__tool` 形式。
 - 部分托管工具或专用工具可能不会触发 Hook，因此 Hook 不是完整的安全边界。
 
 Codex 也支持在 `.codex/config.toml` 中内联 Hook。项目已经使用 `hooks.json` 时，不必再维护一份等价 TOML，避免重复执行。
