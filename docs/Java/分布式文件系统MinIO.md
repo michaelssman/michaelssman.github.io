@@ -1,6 +1,6 @@
 # MinIO：阿里云 Docker 部署与 hhjava 接入
 
-MinIO 是兼容 S3 接口的对象存储：**桶（bucket）**装对象，**对象键（key）**标识文件。hhjava 通过 Java SDK 上传、分页列举、下载和删除；`mc` 是管理员使用的命令行客户端。
+MinIO 是兼容 S3 接口的对象存储：**桶（bucket）**装对象，**对象键（key）**标识文件。`mc` 是管理员使用的命令行客户端。
 
 安装 **AIStor Free 单节点版**。许可证由本人申请并确认条款。[官方容器安装](https://docs.min.io/aistor/installation/container/install/)、[许可证](https://docs.min.io/aistor/operations/licenses/)。
 
@@ -62,11 +62,10 @@ curl --fail http://127.0.0.1:9000/minio/health/ready
 python3 configure-minio.py
 ```
 
-`prepare-minio.py` 把实际镜像摘要写入 `.env`，生成随机管理员/应用密码，凭据文件权限为 600。
+- `prepare-minio.py` 把实际镜像摘要写入 `.env`，生成随机管理员/应用密码，凭据文件权限为 600。
+- `configure-minio.py` 创建私有桶、5 GiB 配额、最小权限应用账号，并验证上传内容、下载一致性、删除和匿名/管理操作拒绝。成功才生成 `configured` 标记。
 
-`configure-minio.py` 创建私有桶、5 GiB 配额、最小权限应用账号，并验证上传内容、下载一致性、删除和匿名/管理操作拒绝。成功才生成 `configured` 标记。
-
-本次服务器版本为 `RELEASE.2026-09-19T17-05-25Z`。重新启动使用 `.env` 中的固定摘要；升级前备份并重新验证，不直接用 `latest` 覆盖运行实例。禁止执行 `docker compose down -v` 或删除 `data/` 来排障。
+重新启动使用 `.env` 中的固定摘要；升级前备份并重新验证，不直接用 `latest` 覆盖运行实例。禁止执行 `docker compose down -v` 或删除 `data/` 来排障。
 
 ## 4. Nacos：发布连接配置，不保存真实密钥
 
