@@ -1,14 +1,13 @@
 # ECS 自动发布操作指南
 
-本文以 hhjava 为例，说明如何在 Mac 上运行 `deploy.py`，把本机代码打包并发布到阿里云 ECS（Elastic Compute Service，云服务器）。**普通发布会短暂停服，不会清空数据库。**
+把本机代码打包并发布到阿里云 ECS（Elastic Compute Service，云服务器）。
 
 - 已搭好四个服务，今天只更新代码：直接看[日常发布](#daily-deploy)，发布后按需做[登录后接口验收](#business-checks)。
-- 第一次使用脚本：按第 1～3 节准备和检查。若是空服务器，先了解[手动部署的基础步骤](SpringBoot部署到阿里云ECS.md)和[服务启动顺序](ECS微服务启动顺序优化.md)；脚本不负责从零装机。
-- 想理解脚本原理或排查故障：看第 4 节。第 5 节重置测试数据、第 6 节切换生产保护都不是日常发布步骤。
+- 第一次使用脚本：按第 1～3 节准备和检查。若是空服务器，先了解[手动部署的基础步骤](SpringBoot部署到阿里云ECS.md)和[服务启动顺序](ECS微服务启动顺序优化.md)。
 
 ## 1. 发布脚本的分工
 
-脚本和模板都在 `java_demo/hhjava/scripts/ecs/`。下方源码链接指向 GitHub 的 `main` 分支，实际操作以本机待发布版本为准。**命令在项目目录执行，不在知识库目录执行。**
+脚本和模板都在 `java_demo/hhjava/scripts/ecs/`。下方源码链接指向 GitHub 的 `main` 分支，实际操作以本机待发布版本为准。
 
 | 入口 | 职责 |
 | --- | --- |
@@ -23,7 +22,7 @@
 
 服务器需要 Python 3.8+、PyYAML、支持临时服务的 `systemd-run`、支持 `--json=short` 的 `busctl`，以及已配置的 user、fund、backup-file、gateway 和它们的依赖。下文的 unit 是 systemd 管理服务的配置文件，Jar（Java Archive）是各服务打包后的 Java 程序。
 
-下文假设项目在 Mac 的 `~/Documents/java_demo/hhjava`。如果放在别处，请替换 `cd` 后的路径。先在本机终端执行：
+先在本机终端执行：
 
 ```bash
 cd "$HOME/Documents/java_demo/hhjava"
@@ -67,7 +66,7 @@ python3 scripts/ecs/deploy.py check
 | Data ID | `hhjava-fund-dev.yaml` |
 | 格式与内容 | YAML，复制 [fund-nacos.yaml](https://github.com/michaelssman/java_demo/blob/main/hhjava/scripts/ecs/fund-nacos.yaml) |
 
-这里的“发布”只保存 Nacos 配置。用 `hhjava-fund.service` 中 `NACOS_USERNAME` 指定的运行账号重新读取，核对 `hhjava.fund.max-ledger-bytes` 为 `4194304`（4 MiB，限制增加基金或扩仓后的账本大小）。本机与 ECS 默认共享这份配置，不放密码或私钥。
+这里的“发布”只保存 Nacos 配置。用 `hhjava-fund.service` 中 `NACOS_USERNAME` 指定的运行账号重新读取，核对 `hhjava.fund.max-ledger-bytes` 为 `4194304`（4 MiB，限制增加基金或扩仓后的账本大小）。
 
 **2. ECS：核对现场并备份。** 选没有发布、证书续期或其他配置变更的时段。记下当前版本、PID 和打印的两个目录。若 `FragmentPath` 不是下方 unit 路径、发现软链接或未知的 `DropInPaths`（额外覆盖配置），先核实。已有的内存限制保留。
 
