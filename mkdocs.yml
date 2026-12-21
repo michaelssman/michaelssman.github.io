@@ -477,6 +477,7 @@ nav:
       - AI/git/git_config.md
       - AI/git/git_ignore.md
       - AI/git/Git Worktree.md
+      - AI/git/Git Hooks.md
     - Terminal:
       - AI/Terminal/delta.md
       - AI/Terminal/lazygit.md
