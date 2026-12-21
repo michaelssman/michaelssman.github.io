@@ -191,7 +191,7 @@ systemctl restart hhjava-gateway
 
 ## 7. 控制台、日常检查与备份
 
-控制台访问、端口转发及登录步骤见 [SSH 隧道访问 ECS 服务](SSH隧道访问ECS服务.md)。
+先[建立 MinIO 隧道](SSH隧道访问ECS服务.md)，再按[查询管理员用户名和密码](SSH隧道访问ECS服务.md#minio-login)登录控制台。
 
 **ECS** 常用检查：
 

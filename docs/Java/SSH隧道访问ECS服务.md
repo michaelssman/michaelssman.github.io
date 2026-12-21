@@ -33,9 +33,27 @@ ssh -i "/Users/michael/Downloads/ecs260818.pem" \
 | `http://127.0.0.1:19001` | `127.0.0.1:9001` | Chrome 打开 MinIO 控制台 |
 | `http://127.0.0.1:19000` | `127.0.0.1:9000` | SDK 或存储工具连接 MinIO API |
 
-控制台使用 **MinIO 管理员账号和密码**。凭据位于 ECS 的 `/opt/hhjava-minio/secrets/root_user` 和 `/opt/hhjava-minio/secrets/root_password`。需要查看时另开 Mac 终端正常登录 ECS；
+<a id="minio-login"></a>
 
-API 使用 MinIO 应用凭据，不使用 hhjava 的 Bearer Token。部署与权限说明见 [MinIO](分布式文件系统MinIO.md)。
+### 查询 MinIO 管理员用户名和密码
+
+保持隧道窗口运行，**在 Mac 上另开一个终端标签页**。以下命令通过 SSH 读取 ECS 上的文件。
+
+**1. 查询用户名。** 终端输出的这一行就是控制台用户名。
+
+```sh
+ssh -T -i "<私钥绝对路径>" "root@<ECS公网IP>" \
+  'cat /opt/hhjava-minio/secrets/root_user'
+```
+
+**2. 复制密码。** 密码在安装时随机生成。下面的命令用 `tr` 去掉文件末尾的换行，再用 Mac 的 `pbcopy` 复制到剪贴板，不在终端显示密码。
+
+```sh
+ssh -T -i "<私钥绝对路径>" "root@<ECS公网IP>" \
+  'cat /opt/hhjava-minio/secrets/root_password' | tr -d '\r\n' | pbcopy
+```
+
+**3. 登录。** 打开 [MinIO 控制台](http://127.0.0.1:19001/)，输入第一步查到的用户名，在密码框按 `Command + V` 粘贴。
 
 <a id="nacos-mysql"></a>
 
