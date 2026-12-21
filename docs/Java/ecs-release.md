@@ -2,8 +2,24 @@
 
 把本机代码打包并发布到阿里云 ECS（Elastic Compute Service，云服务器）。
 
-- 已搭好四个服务，今天只更新代码：直接看[日常发布](#daily-deploy)，发布后按需做[登录后接口验收](#business-checks)。
-- 第一次使用脚本：按第 1～3 节准备和检查。若是空服务器，先了解[手动部署的基础步骤](SpringBoot部署到阿里云ECS.md)和[服务启动顺序](ECS微服务启动顺序优化.md)。
+第一次使用脚本，先按[第 2 节](#first-use)准备环境，核对[基金 Nacos 配置](#fund-nacos)。如果是空服务器，先看[手动部署的基础步骤](SpringBoot部署到阿里云ECS.md)和[服务启动顺序](ECS微服务启动顺序优化.md)。
+
+<a id="daily-deploy"></a>
+
+## 日常发布：在 Mac 上执行
+
+四个服务已部署、当前处于预上线（`prelaunch`）阶段时，在**Mac普通本地终端**复制执行：
+
+```bash
+cd "$HOME/Documents/java_demo/hhjava" && python3 scripts/ecs/deploy.py deploy
+```
+
+`&&` 表示进入项目目录成功后才发布。如果已经在 `hhjava` 目录，只运行 `python3 scripts/ecs/deploy.py deploy` 即可。
+
+- **执行时**：`deploy` 会检查 ECS、运行测试、打包、上传并依次启动服务。
+- **看结果**：`BUILD_OK` 只表示构建成功；`DEPLOY_OK` 才表示发布和公网检查通过。
+
+只检查不发布、有未提交改动或私钥换了位置，见[命令与参数](#deploy-commands)。如果中途断线或没有看到 `DEPLOY_OK`，先[核对发布结果](#release-results)，不要直接重发。正式环境必须[随发布验收登录后的接口](#business-checks)。
 
 ## 1. 发布脚本的分工
 
@@ -14,13 +30,13 @@
 | [deploy.py](https://github.com/michaelssman/java_demo/blob/main/hhjava/scripts/ecs/deploy.py) | 本机入口：检查、测试打包、上传、调用服务器脚本并汇总结果 |
 | [release-remote.py](https://github.com/michaelssman/java_demo/blob/main/hhjava/scripts/ecs/release-remote.py) | 服务器执行器：检查阶段、校验产物、协调停机和证书续期、逐个启动服务 |
 
+<a id="first-use"></a>
+
 ## 2. 第一次使用：准备与检查
 
 ### 2.1 准备本机环境
 
-本机需要 Python 3.9+、PyYAML、Java 17、Maven、SSH（Secure Shell，安全远程登录）和 SCP（Secure Copy，安全复制文件），以及项目的可信本地测试。换电脑或重新克隆后，把 ECS 发布回归测试恢复到项目根目录下的 `src/test/python/`，Java 测试仍恢复到各自模块的 `src/test/`。
-
-服务器需要 Python 3.8+、PyYAML、支持临时服务的 `systemd-run`、支持 `--json=short` 的 `busctl`，以及已配置的 user、fund、backup-file、gateway 和它们的依赖。下文的 unit 是 systemd 管理服务的配置文件，Jar（Java Archive）是各服务打包后的 Java 程序。
+下文的 unit 是 systemd 管理服务的配置文件，Jar（Java Archive）是各服务打包后的 Java 程序。
 
 先在本机终端执行：
 
@@ -31,14 +47,14 @@ java -version
 mvn -version
 ```
 
-目标由 `deploy.py` 中的 `HOST` 和[发布策略](https://github.com/michaelssman/java_demo/blob/main/hhjava/scripts/ecs/deploy-policy.json)中的 `target` 共同限定。先核对两者与实际服务器一致，再将文中的 `<ECS公网IP>` 替换为该地址。`--identity` 只指定 SSH 私钥，不改变目标主机。若私钥不在脚本默认位置，给每条用 SSH 的发布命令追加该参数，并将示例路径换成本机私钥的绝对路径：
+目标由 `deploy.py` 中的 `HOST` 和[发布策略](https://github.com/michaelssman/java_demo/blob/main/hhjava/scripts/ecs/deploy-policy.json)中的 `target` 共同限定。先核对两者与实际服务器一致，再将文中的 `<ECS公网IP>` 替换为该地址。`--identity` 只指定 SSH 私钥，不改变目标主机。若私钥不在脚本默认位置，给每条用 SSH 的发布命令追加该参数：
 
 ```bash
 python3 scripts/ecs/deploy.py check \
   --identity "/你的安全目录/ECS私钥.pem"
 ```
 
-`check` 核对本机发布策略、SSH 密钥条件及服务器阶段和运行条件，不构建、不停止服务、不上传发布包、不清库。源码和测试的完整检查在 `build`／`deploy` 中执行。连接使用已验证的 SSH 主机身份；首次使用先人工核实并信任主机指纹，指纹异常时不关闭校验来继续。
+`check` 核对本机发布策略、SSH 密钥条件及服务器阶段和运行条件，不构建、不停止服务、不上传发布包、不清库。源码和测试的完整检查在 `build`／`deploy` 中执行。
 
 ### 2.2 首次初始化服务器阶段
 
@@ -55,7 +71,7 @@ python3 scripts/ecs/deploy.py check
 
 ### 2.3 首次接入 fund 的 Nacos 配置
 
-**只准备配置，不切换 Jar。** 已经接入的服务器直接做第 5 步。新机器要先有可用的 fund 服务、专属数据库和运行账号。下面标注 **Mac** 的命令在 hhjava 根目录执行，**ECS** 的命令在同一个 root SSH 会话执行。任一步失败就停止。
+下面标注 **Mac** 的命令在 hhjava 根目录执行，**ECS** 的命令在同一个 root SSH 会话执行。任一步失败就停止。
 
 **1. Mac：建立配置并确认读取权限。** 运行 `sh scripts/ecs-tunnel.sh`，保持隧道连接。打开 [Nacos 控制台](http://127.0.0.1:18848/nacos/)，用有配置管理权限的账号进入“配置管理 → 配置列表”。先按下面三项查找，**不存在才新建**，已存在则比对内容，不覆盖其他人的修改。
 
@@ -164,32 +180,37 @@ runuser -u hhjava-fund -- /usr/bin/python3 /usr/local/libexec/hhjava-wait-ready.
 
 **初始化回退**：只在尚未发布、版本与 PID 未变时，在同一维护窗口恢复第 2 步备份的 `application.yml`、`secrets.properties` 和 `hhjava-fund.service`，保留原属主、权限。原有就绪脚本也要恢复；若备份中是 `helper.absent`，先确认没有其他 unit 在用，再将本次新增脚本移回受限暂存目录。执行 `systemctl daemon-reload` 并重新核对状态。若已经发布，先看第 3 节的回执与运行版本，不单独回退 YAML，也不要删除共享 Data ID。
 
-<a id="daily-deploy"></a>
+<a id="deploy-commands"></a>
 
 ## 3. 日常发布
 
-首次发布前先按[基金 Nacos 初始化](#fund-nacos)核对配置。在 Mac 本地终端（不是 ECS 的 SSH 会话）运行以下命令。脚本默认要求工作区干净，发布的是本机代码，不会自动从 Git 拉取。
+以下命令都在 Mac 的 `hhjava` 目录运行。
 
-```bash
-cd "$HOME/Documents/java_demo/hhjava" &&
-python3 scripts/ecs/deploy.py deploy
-```
+| 目的 | 命令 | 结果 |
+| --- | --- | --- |
+| 查看脚本支持的参数 | `python3 scripts/ecs/deploy.py --help` | 只显示帮助 |
+| 只检查发布条件 | `python3 scripts/ecs/deploy.py check` | 通过 SSH 检查 ECS，成功返回 `check-passed`，不切换版本 |
+| 只做本机测试和打包 | `python3 scripts/ecs/deploy.py build` | 不连接 ECS，成功显示 `BUILD_OK` |
+| 更新 ECS 后端 | `python3 scripts/ecs/deploy.py deploy` | [完整发布](#daily-deploy)，成功显示 `DEPLOY_OK` |
+| 只验收已发布的登录后接口 | [`verify-business` 和账号文件示例](#business-checks) | 通过 HTTPS 验收，不重新发布 |
 
-`deploy` 会先检查 ECS，无需另跑 `check`。终端出现 `BUILD_OK` 仅表示打包成功；看到 `DEPLOY_OK` 后，再用 App 验证这次改动的功能。
+省略子命令时默认执行 `check`，会连接 ECS。`deploy` 会重新构建当前源码，不复用上一次 `build` 的 Jar。
 
-只有在 `prelaunch` 阶段，明确要发布当前未提交修改时才使用：
+**常用可选参数**
+
+- `--identity`：SSH 私钥换了位置时，在 `check` 或 `deploy` 后追加 `--identity "/你的安全目录/ECS私钥.pem"`。它只指定私钥，不更换目标服务器。
+- `--offline`：仅让 Maven 使用本机缓存的依赖，缺少依赖会失败。可用于 `build` 和 `deploy`，发布仍需要联网。
+- `--allow-dirty`：仅限预上线阶段。先用 `git status --short -- .` 确认改动范围，确实要把未提交的修改一起发布时才执行：
 
 ```bash
 python3 scripts/ecs/deploy.py deploy --allow-dirty
 ```
 
-这不会自动提交 Git。构建清单会区分提交号与未提交源码指纹，不能把这种产物描述为纯提交构建。不要同时编辑源码和发布，以免打包内容与验收记录不一致。
+这不会自动提交 Git。构建清单会分别记录提交号与未提交源码指纹。发布过程中不要继续编辑源码。
 
-如只想验证本机、暂不连接服务器：
+<a id="release-results"></a>
 
-```bash
-python3 scripts/ecs/deploy.py build
-```
+**如何核对发布结果**
 
 成功构建后，在被 Git 忽略的 `target/ecs-release/<时间-提交号-随机标识>/` 查看 `manifest.json`（源码、测试和产物摘要）和 `build.log`（受限构建日志）。构建后进入容量检查及后续步骤的本机结果看同目录 `result.json`。没有固定的 `latest` 路径，以命令输出为准。
 
@@ -201,8 +222,6 @@ python3 scripts/ecs/deploy.py build
 | `status=unknown`、`manual-recovery-required` 或缺少结果文件 | 不自动重发。先只读核对 `/opt/hhjava/current`、四个服务、本次远端目录与证书定时器；遇到 `RENEWAL_TIMER_RESTORE_FAILED` 还须按原状态恢复定时器。 |
 
 `target/` 属于可清理的构建目录，后续 Maven `clean` 可能删除先前的本机记录；远端发布目录中的清单和结果不受本机 `clean` 影响。
-
-`build` 不上传、不启动服务器服务；随后执行 `deploy` 仍会重新验证并构建当前源码，不盲用旧 Jar。已缓存完整 Maven 依赖时，可给 `build` 或 `deploy` 加 `--offline`，缺依赖会失败，不会静默跳过。
 
 <a id="business-checks"></a>
 
@@ -227,7 +246,11 @@ python3 scripts/ecs/deploy.py build
    python3 scripts/ecs/deploy.py verify-business --smoke-account "$HOME/.config/hhjava/ecs-check.json"
    ```
 
-   此命令只访问公网 HTTPS，不用 SSH、不构建、不切换版本。需要随发布执行时，把 `verify-business` 换成 `deploy`，无需连续执行两条。
+   上面的 `verify-business` 只验收已发布的版本，不用 SSH、不构建、不切换版本。如果要**发布后自动验收新版**，设置好文件权限后，改用下面这条命令，无需再单独运行 `verify-business`：
+
+   ```bash
+   python3 scripts/ecs/deploy.py deploy --smoke-account "$HOME/.config/hhjava/ecs-check.json"
+   ```
 
 3. [验收脚本](https://github.com/michaelssman/java_demo/blob/main/hhjava/scripts/ecs/app-checks.py)先查公网 JWKS、OIDC 签发地址和匿名拒绝，再依次执行：密码登录 → 核对脱敏手机号 → 读取基金账本 → 查询 `flutter-01/backups` 首条备份（允许空列表）→ 刷新并核对同一用户和会话 → 用新令牌再次读取手机号 → 退出。它会创建、轮换和撤销测试会话，不发短信、不写账本或文件。拿到刷新凭据后，中途失败也会尝试退出；若超时或退出失败，先核查该会话，别反复提交凭据。
 
