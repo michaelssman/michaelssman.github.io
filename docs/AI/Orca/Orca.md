@@ -159,3 +159,13 @@ orca worktree show \
 - `pendingFirstAgentMessageRename` 是否为 `false`，`firstAgentMessageRenameError` 是否已为 `null`。
 
 本次现场复查确认：显示名称已是“凭证与发票”，Git 分支仍是 `dungeness`，自动命名任务不再等待且错误字段为 `null`。这确认的是 Orca 返回的元数据状态；红色标记是否已在界面消失，需要另外查看界面。不能仅凭设置名称的命令成功，就假定所有版本都会清除错误标记。
+
+## 删除工作区（Worktree）
+
+先确认目标工作区的改动已保存到其他位置或提交。删除会终止其中的会话，建议在同一仓库的其他工作区执行。将 `path:` 后的示例路径替换为目标绝对路径。
+
+```bash
+orca worktree rm --worktree "path:/path/to/invoice" --delete-branch
+```
+
+`--delete-branch` 仅在 Orca 确认分支已合并时删除本地分支。要保留分支，省略该参数。执行后用 `git worktree list` 核对工作区，用 `git branch --list invoice` 核对示例分支。
