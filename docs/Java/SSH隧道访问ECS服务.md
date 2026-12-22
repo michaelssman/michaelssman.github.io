@@ -1,4 +1,4 @@
-# SSH 隧道访问 ECS 服务
+# SSH tunnel访问 ECS 服务
 
 在 Mac 上通过 SSH（Secure Shell，安全外壳协议）隧道访问 ECS 的 MinIO、Nacos 和 MySQL，无需将这些服务端口向公网开放。SSH 隧道会把 Mac 的本地端口安全转发到 ECS，Mac 与 ECS 之间的数据经过 SSH 加密。
 

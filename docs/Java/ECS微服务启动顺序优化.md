@@ -1,14 +1,12 @@
 # ECS 微服务启动顺序优化
 
-目标：等基础设施就绪后，再依次启动微服务，降低多个 JVM（Java Virtual Machine，Java 虚拟机）同时初始化造成的 CPU 高峰。
+目标：等基础设施就绪后，再依次启动微服务，降低多个 JVM 同时初始化造成的 CPU 高峰。
 
-以下是独立的 systemd 练习。已有启动门控的服务不要再叠加本例的顺序与脚本，否则可能形成循环依赖。检查基础设施就绪后，仍要检查各应用的 [Nacos 配置及读取权限](Nacos.md#nacos-config-layers)。
+已有启动门控的服务不要再叠加本例的顺序与脚本，否则可能形成循环依赖。检查基础设施就绪后，仍要检查各应用的 [Nacos 配置及读取权限](Nacos.md#nacos-config-layers)。
 
 ## 方案
 
 启动顺序：**Nacos、MySQL 就绪 → user → gateway → backup-file → fund**。MinIO 在 backup-file 启动前单独检查；先恢复登录，不因文件服务故障阻塞前面的网关。
-
-systemd 是 Linux 的服务管理器，`.service` 文件描述服务怎样运行。本文新增的 **drop-in（附加配置）**放在 `.service.d/` 中，不覆盖原服务文件，方便回退。
 
 现有 `Type=simple` 只表示 Java 进程已创建，不代表应用可用。我们用 `ExecStartPost` 等待接口响应，再用 `After` 安排下一个服务；`ExecStartPre` 则是在 Java 启动前检查依赖。[systemd 官方说明](https://github.com/systemd/systemd/blob/main/man/systemd.service.xml)
 
