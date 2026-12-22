@@ -497,11 +497,13 @@ nav:
     - AI/TOML文件.md
   - Mac:
     - MAC/软件包管理系统.md
-    - MAC/linux.md
     - MAC/hosts.md
     - MAC/搭建网站.md
     - MAC/使用hdiutil加密文件.md
     - MAC/软件安装.md
+    - Linux:
+      - MAC/Linux/linux.md
+      - MAC/Linux/权限.md
   - README.md
   - python:
     - Bugly符号表上传工具:

@@ -234,54 +234,24 @@ ln -s /path/to/target /path/to/link
 - open "文件路径"：尝试用关联应用打开文件。
 - open "文件夹路径"：直接打开文件夹。
 
-### cd 
+### cd
 
-跳转到某个目录
-
-- `cd /`   表示跳转到根目录。
-- `cd ~`   表示跳转到用户主目录。
-- `cd ~apple`   表示跳转到用户apple的主目录。
-- `cd ..`   表示跳转到上级目录。
+- `cd /`：跳转到根目录。
+- `cd ~`：跳转到用户主目录。
+- `cd ~apple`：跳转到用户apple的主目录。
+- `cd ..`：跳转到上级目录。
 
 ### mkdir
 
-创建文件夹
+`make directory`创建文件夹
 
 ### clear
 
 如果Terminal窗口中的内容太多，可以用clear命令将其清空。
 
-### ls 
+### ls
 
 列出当前目录下的子目录和文件
-
-### chmod
-
-`chmod`用于修改文件或文件夹的权限。
-
-示例：`chmod 777 /etc/squid` 运行命令后，squid文件夹（目录）的权限就被修改为777（可读可写可执行）。
-
-如果是Ubuntu系统，可能需要加上sudo来执行：
-
-`sudo chmod -R 777 /Library/Ruby/Gems/2.6.0/`其中`-R`会递归下面的所有文件和文件夹并修改权限。
-
-#### 执行权限
-
-```sh
-chmod +x create_xcframework.sh
-```
-
-#### 访问权限
-
-chmod 700 "$file_path"
-
-| 数字     | 对应对象                     | 权限                 |
-| -------- | ---------------------------- | -------------------- |
-| 第一个 7 | 文件夹所有者，也就是当前用户 | 读取、写入、进入目录 |
-| 第二个 0 | 所属用户组                   | 无权限               |
-| 第三个 0 | 其他用户                     | 无权限               |
-
-数字是权限值相加得到的：读取是 4，写入是 2，执行是 1，所以 7 = 4 + 2 + 1。对于文件夹，“执行权限”主要表示能进入并访问目录中的内容。
 
 ### man
 
@@ -291,7 +261,7 @@ chmod 700 "$file_path"
 
 ### pwd
 
-pwd（print working directory）是终端命令，意思是“显示当前所在目录”。
+`print working directory`显示当前所在目录”。
 
 ## 终端标识符
 
@@ -301,7 +271,7 @@ pwd（print working directory）是终端命令，意思是“显示当前所在
 Last login: Wed Jul  6 21:07:59 on ttys001
 michael@MichaeldeMacBook-Pro ~ % tty
 /dev/ttys001
-michael@MichaeldeMacBook-Pro ~ % 
+michael@MichaeldeMacBook-Pro ~ %
 ```
 
 ## shell
