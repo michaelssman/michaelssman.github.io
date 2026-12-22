@@ -87,21 +87,58 @@ python3 scripts/ecs/deploy.py check
 **2. ECS：核对现场并备份。** 选没有发布、证书续期或其他配置变更的时段。记下当前版本、PID 和打印的两个目录。若 `FragmentPath` 不是下方 unit 路径、发现软链接或未知的 `DropInPaths`（额外覆盖配置），先核实。已有的内存限制保留。
 
 ```bash
+# 查看基金服务实际加载的配置文件路径、
+# 额外覆盖配置，以及内存软限制和硬限制
 systemctl show hhjava-fund -p FragmentPath -p DropInPaths -p MemoryHigh -p MemoryMax
+
+# 查看四个微服务的名称和主进程编号
+# 用于操作前后对比，判断服务是否发生意外重启
 systemctl show hhjava-{user,fund,backup-file,gateway} -p Id -p MainPID
+
+# 查看 current 软链接实际指向的发布版本目录
 readlink -f /opt/hhjava/current
+
+# 限制后续新建文件和目录的默认访问权限
+# 防止其他普通用户访问敏感备份
 umask 077
+
+# 创建一个名称随机的备份目录，保存旧配置
+# 将创建出来的目录路径赋值给 fund_backup
 fund_backup=$(mktemp -d /root/hhjava-fund-backup.XXXXXXXX)
+
+# 创建一个名称随机的暂存目录，存放新配置
+# 将创建出来的目录路径赋值给 fund_stage
 fund_stage=$(mktemp -d /root/hhjava-fund-stage.XXXXXXXX)
+
+# 打印两个目录的路径，方便记录和后续操作
 printf '备份：%s\n暂存：%s\n' "$fund_backup" "$fund_stage"
-cp -a /etc/hhjava/fund/{application.yml,secrets.properties} /etc/systemd/system/hhjava-fund.service "$fund_backup/"
+
+# 备份 Spring Boot 配置、敏感配置和 systemd 启动配置
+# -a 尽可能保留原有文件权限、属主和时间等属性
+cp -a /etc/hhjava/fund/{application.yml,secrets.properties} \
+      /etc/systemd/system/hhjava-fund.service \
+      "$fund_backup/"
+
+# 定义服务就绪检查脚本的路径
 helper=/usr/local/libexec/hhjava-wait-ready.py
+
+# 判断服务器原来是否存在就绪检查脚本
 if test -f "$helper"; then
+
+  # 如果存在，将原来的脚本一起备份
   cp -a "$helper" "$fund_backup/"
+
 else
+
+  # 如果不存在，创建一个空文件作为标记
+  # 方便回退时知道原来没有这个脚本
   touch "$fund_backup/helper.absent"
+
+# 结束条件判断
 fi
 ```
+
+脚本说明 [systemctl.md](../MAC/systemctl.md)
 
 备份目录只供 root 访问，包含秘密，不下载、不提交 Git。就绪脚本首次安装时可能不存在，`helper.absent` 用于区分回退时应恢复还是移走。
 

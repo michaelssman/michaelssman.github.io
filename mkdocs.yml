@@ -504,6 +504,7 @@ nav:
     - Linux:
       - MAC/Linux/linux.md
       - MAC/Linux/权限.md
+    - MAC/systemctl.md
   - README.md
   - python:
     - Bugly符号表上传工具:
