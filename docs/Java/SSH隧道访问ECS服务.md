@@ -37,16 +37,16 @@ ssh -i "/Users/michael/Downloads/ecs260818.pem" \
 
 ### 查询 MinIO 管理员用户名和密码
 
-保持隧道窗口运行，**在 Mac 上另开一个终端标签页**。以下命令通过 SSH 读取 ECS 上的文件。
+保持隧道窗口运行，**在 Mac 上另开一个终端标签页**。
 
-**1. 查询用户名。** 终端输出的这一行就是控制台用户名。
+**1. 查询用户名。**
 
 ```sh
 ssh -T -i "<私钥绝对路径>" "root@<ECS公网IP>" \
   'cat /opt/hhjava-minio/secrets/root_user'
 ```
 
-**2. 复制密码。** 密码在安装时随机生成。下面的命令用 `tr` 去掉文件末尾的换行，再用 Mac 的 `pbcopy` 复制到剪贴板，不在终端显示密码。
+**2. 复制密码。** 下面的命令用 `tr` 去掉文件末尾的换行，再用 Mac 的 `pbcopy` 复制到剪贴板，不在终端显示密码。
 
 ```sh
 ssh -T -i "<私钥绝对路径>" "root@<ECS公网IP>" \
@@ -77,11 +77,7 @@ ssh -i "/Users/michael/Downloads/ecs260818.pem" \
 | `127.0.0.1:19848` | `127.0.0.1:9848` | Nacos 2.x Java 客户端使用的 gRPC 通信。gRPC 是一种远程调用通信方式；只转发 HTTP 端口，可能出现页面能打开但 Java 客户端连不上的情况。 |
 | `127.0.0.1:13306` | `127.0.0.1:3306` | MySQL 数据库工具或本机 Java 连接 |
 
-1. **连接 MySQL：** 数据库工具填写 Host `127.0.0.1`、Port `13306`，沿用已有业务账号、数据库名和 TLS（Transport Layer Security，传输层安全）配置，不使用 root。IDEA 的字段与连接验证见 [环境搭建](环境搭建.md#mysql-via-ssh)。
-
 只查看 Nacos 网页时，只需要 `18848 → 8848`；本机 Java 使用 Nacos 2.x 客户端时还需要 `19848 → 9848`。客户端按主端口 **加 1000** 计算 gRPC（远程过程调用框架）端口，所以 `18848` 必须配套 `19848`，不能误配成本机 `9848`。[Nacos 2.x 端口规则](https://www.nacos.io/en/docs/v2/upgrading/version2-compatibility/)
-
-Nacos 3.x 的控制台部署和端口有变化；本文地址不能直接作为跨大版本升级后的默认值。端口用途可参照 [Nacos 2.x Docker 文档](https://nacos.io/docs/v2.5/quickstart/quick-start-docker/)。
 
 <a id="local-java"></a>
 
@@ -119,10 +115,3 @@ cd /Users/michael/Documents/java_demo/hhjava
 
 - **关闭：** 在对应隧道终端按 `Control + C`。
 - **Docker：** 对仅供宿主机和 SSH 隧道访问的端口，使用 `127.0.0.1:宿主机端口:容器端口`，不绑定所有网卡。既有实例修改映射前先确认数据卷、容器网络和其他客户端；不要删除数据卷重建。MySQL 示例见 [环境搭建](环境搭建.md#mysql-via-ssh)。[Docker 端口发布说明](https://docs.docker.com/engine/network/port-publishing/)
-
-### 本实例已完成的配置
-
-- ECS 的 MySQL `3306`、Nacos `8848/9848/9849`、MinIO `9000/9001` 均只发布到 `127.0.0.1`；Nacos `9849` 为服务端间端口，不转发到 Mac。
-- MySQL 沿用原镜像、账号与 `mysql_mysql_data` 数据卷；配置为 `/opt/mysql/compose.yaml`，项目名为 `mysql-private`，复用原网络 `mysql_backend`。
-- Nacos 沿用 `2.0.3` 和原账号、配置；容器 `/home/nacos/data` 已挂载到 ECS `/opt/hhjava-nacos/data`，包含内置 Derby 数据库和注册数据。不要用空目录覆盖。
-- 迁移顺序为停服、冷备份、保留旧容器，再按回环映射重建及验证。备份位于 `/opt/hhjava-loopback-backups/`；`*-before-loopback-*` 原容器保持停止且关闭自动重启。不要同时启动新旧 MySQL；Nacos 迁移后已有新写入时，也不能直接启动旧容器回退。
