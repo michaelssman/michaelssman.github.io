@@ -91,9 +91,9 @@ cd /Users/michael/Documents/java_demo/hhjava
 ./scripts/ecs-tunnel.sh
 ```
 
-统一脚本与第 2、3 节的手动隧道择一使用，不要重复占用端口。脚本默认使用本文 ECS 和 SSH 私钥；更换时运行 `./scripts/ecs-tunnel.sh user@host /完整路径/key.pem`。
+脚本默认使用本文 ECS 和 SSH 私钥；更换时运行 `./scripts/ecs-tunnel.sh user@host /完整路径/key.pem`。
 
-生成器读取已忽略的 `/Users/michael/Documents/java_demo/.hhjava-dev-config/` 中的凭据，配置文件权限为 `600`（仅当前用户可读写）。`application.properties` 用于 user/gateway；提供 `minio-app-user`、`minio-app-password` 后，另生成不含数据库密码及用户私钥的 `backup-file.properties`。本机 MinIO 输入对应 ECS 的 `secrets/app_user`、`secrets/app_password`，不是管理员凭据。
+生成器读取已忽略的 `/Users/michael/Documents/java_demo/.hhjava-dev-config/` 中的凭据，配置文件权限为 `600`。`application.properties` 用于 user/gateway；提供 `minio-app-user`、`minio-app-password` 后，另生成不含数据库密码及用户私钥的 `backup-file.properties`。本机 MinIO 输入对应 ECS 的 `secrets/app_user`、`secrets/app_password`，不是管理员凭据。
 
 项目在运行环境（profile）配置加载阶段，后置导入各服务自己的本机文件，覆盖 Nacos 的连接地址：`local/hhjava-user.properties` 默认使用 MySQL `13306`，`local/hhjava-backup-file.properties` 默认使用 MinIO `19000`；已有覆盖文件不会被生成器改写。Nacos 默认为 `127.0.0.1:18848`。通常不需另外设置 IDEA 环境变量；若旧运行配置仍填写公网地址，应删除旧值或改为下表地址。
 

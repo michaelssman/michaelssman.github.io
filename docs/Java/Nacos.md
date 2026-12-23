@@ -1,8 +1,6 @@
 # Nacos 2.5.5 安装、配置与使用
 
-Nacos 是微服务的**注册中心和配置中心**：记录“服务在哪里”和“服务使用什么配置”。Java 服务通过客户端连接它，App 不应直接访问 Nacos。
-
-本文固定使用 **2.5.5**，按“安装 → 控制台配置 → Java 接入 → 备份维护”操作。新装部分面向全新实例；已有实例可以跳过安装，按实际账号、挂载目录和网络配置使用。
+Nacos 是微服务的**注册中心和配置中心**：记录“服务在哪里”和“服务使用什么配置”。
 
 ## 1. 先理解这些概念
 
@@ -15,22 +13,19 @@ Nacos 是微服务的**注册中心和配置中心**：记录“服务在哪里�
 | Group（分组） | 命名空间内的业务分组 | 例如 `hhjava`；配置和服务注册都有自己的分组设置 |
 | Data ID（配置标识） | 一份配置的名称 | 例如 `hhjava-user-dev.yaml` |
 | Profile（运行环境配置） | Spring Boot 选用的一组配置 | `dev`、`prod` 是项目约定，不会自动替你创建 Nacos 命名空间 |
-| 镜像 | 创建容器使用的软件模板 | `nacos/nacos-server:v2.5.5` 中 `v2.5.5` 是版本标签 |
-| 容器 | 从镜像创建的运行实例 | 本文的容器名为 `nacos-server` |
-| 挂载 | 将容器目录连接到宿主机目录或数据卷 | 容器重建后，已正确挂载的数据仍可保留 |
 | Derby | Nacos 可使用的内置数据库 | 数据保存在文件中；备份运行中的数据库不能简单复制文件 |
 
 一份配置由 **Namespace ID + Group + Data ID** 唯一定位。Namespace 的“显示名称”和“ID”不是一回事，Java 配置使用的是 ID。`应用名-环境.yaml` 是便于管理的命名习惯，不是 Nacos 强制要求。
 
 服务发现的过程是：服务启动后登记地址，调用方查询可用实例，再向该实例发送业务请求。Nacos 不会替服务处理业务，也不会因为注册成功就自动生成所有网关路由。临时实例失联后会被剔除，不保证停止进程的一瞬间就在控制台消失。
 
-配置中心把环境差异集中起来，但不是把所有内容都移到服务器：应用名称、Nacos 地址、认证信息来源和配置导入入口，必须在连接 Nacos 之前就能获得。数据库密码、私钥等秘密继续通过受限文件或部署环境提供，不写进公开教程、Git 或普通配置导出包。
+配置中心把环境差异集中起来，但不是把所有内容都移到服务器：应用名称、Nacos 地址、认证信息来源和配置导入入口，必须在连接 Nacos 之前就能获得。
 
 ## 2. 在 ECS 安装 Nacos 2.5.5
 
 ### 2.1 准备环境与确认安装范围
 
-本文使用 **Linux x86_64 ECS + Docker + 单机模式 + 内置 Derby**，适合学习和单节点使用。Derby 无需额外创建 MySQL 数据库；需要高可用时，应另外设计集群和数据库部署，不能把单机教程当作高可用方案。
+本文使用 **Linux x86_64 ECS + Docker + 单机模式 + 内置 Derby**。Derby 无需额外创建 MySQL 数据库；需要高可用时，应另外设计集群和数据库部署。
 
 **第 2 节命令均在 ECS 的 root Bash 终端执行，初始工作目录不限。每块命令成功后再执行下一块。**
 
@@ -44,7 +39,7 @@ docker ps -a --filter 'name=^/nacos-server$'
 ss -lnt | grep -E ':(8848|9848)[[:space:]]' || true
 ```
 
-预期架构为 `x86_64`，Docker 的客户端与服务端均可用。**如果已存在 `nacos-server` 或端口已占用，停止新装步骤；已有实例直接从第 3 节开始使用。** 不要删除容器、移动挂载目录或清空数据来重新安装。已有实例的数据位置以 `docker inspect` 为准，不一定是本文的新装目录。
+预期架构为 `x86_64`，Docker 的客户端与服务端均可用。**如果已存在 `nacos-server` 或端口已占用，停止新装步骤；已有实例直接从第 3 节开始使用。** 已有实例的数据位置以 `docker inspect` 为准，不一定是本文的新装目录。
 
 ### 2.2 拉取固定版本镜像
 
@@ -54,11 +49,11 @@ docker image inspect nacos/nacos-server:v2.5.5 \
   --format '平台={{.Os}}/{{.Architecture}} 摘要={{json .RepoDigests}}'
 ```
 
-确认拉取成功、平台为 `linux/amd64`，记录返回的镜像摘要以便以后重建同一镜像。不要改用 `latest`。Docker 镜像内已包含运行环境，宿主机无需另装 Java 来启动这个容器。[2.5.5 发布记录](https://github.com/alibaba/nacos/releases/tag/2.5.5)、[Docker 部署说明](https://nacos.io/docs/v2.5/quickstart/quick-start-docker/)
+确认拉取成功、平台为 `linux/amd64`，记录返回的镜像摘要以便以后重建同一镜像。[2.5.5 发布记录](https://github.com/alibaba/nacos/releases/tag/2.5.5)、[Docker 部署说明](https://nacos.io/docs/v2.5/quickstart/quick-start-docker/)
 
 ### 2.3 创建数据目录与鉴权配置
 
-以下整块命令只用于首次安装。目录存在就停止，防止覆盖配置。括号创建子 Shell，`set -e` 使其中命令失败时停止，`umask 077` 限制新文件权限。
+以下整块命令只用于首次安装。目录存在就停止，防止覆盖配置。括号创建子 Shell，`set -e` 使其中命令失败时停止。
 
 ```bash
 (
@@ -90,9 +85,12 @@ EOF
 | `/opt/nacos-2.5.5/logs` | 保存 Nacos 日志 |
 | `/opt/nacos-2.5.5/nacos.env` | Docker 读取的环境配置，含鉴权密钥，仅 root 可读写 |
 
-`NACOS_AUTH_ENABLE=true` 开启鉴权；`NACOS_AUTH_TOKEN` 是用于签发登录令牌的随机密钥，**不是登录密码**。`NACOS_AUTH_IDENTITY_KEY/VALUE` 用于服务端身份识别。`JVM_XMS/XMX/XMN` 分别设置 Java 虚拟机的初始堆、最大堆和年轻代大小；堆外内存也占容器内存。[鉴权参数说明](https://nacos.io/docs/v2.5/manual/admin/auth/)
+- `NACOS_AUTH_ENABLE=true` 开启鉴权；
+- `NACOS_AUTH_TOKEN` 是用于签发登录令牌的随机密钥，**不是登录密码**。
+- `NACOS_AUTH_IDENTITY_KEY/VALUE` 用于服务端身份识别。
+- `JVM_XMS/XMX/XMN` 分别设置 Java 虚拟机的初始堆、最大堆和年轻代大小；堆外内存也占容器内存。[鉴权参数说明](https://nacos.io/docs/v2.5/manual/admin/auth/)
 
-执行 `ls -ld /opt/nacos-2.5.5 /opt/nacos-2.5.5/nacos.env`，预期目录权限为 `drwx------`、配置文件为 `-rw-------`。不要输出或提交环境文件；重建容器应沿用它，不要重新生成密钥。
+执行 `ls -ld /opt/nacos-2.5.5 /opt/nacos-2.5.5/nacos.env`，预期目录权限为 `drwx------`、配置文件为 `-rw-------`。
 
 ### 2.4 创建并启动容器
 
@@ -110,8 +108,9 @@ docker run -d \
   nacos/nacos-server:v2.5.5
 ```
 
-- `-d`：后台运行；`unless-stopped`：异常退出或 Docker 重启后自动恢复，但保留人为停止状态。
-- `-v`：将容器内的数据、日志保存到宿主机；删除容器不等于删除这些目录。
+- `-d`：后台运行；
+- `unless-stopped`：异常退出或 Docker 重启后自动恢复，但保留人为停止状态。
+- `-v`：将容器内的数据、日志保存到宿主机。
 - `--memory` 与 `--memory-swap` 相同：不额外使用 swap；`--cpus 1` 限制最多使用一个 CPU 核心的计算额度。
 - 两个 `--log-opt` 限制 Docker 标准输出日志大小，不负责清理挂载目录中的 Nacos 日志。
 
@@ -121,8 +120,6 @@ docker run -d \
 | `9848` | Java 客户端使用的 gRPC（远程过程调用）通信 | 是，仅回环地址 |
 | `9849`、`7848` | 服务端节点间通信 | 否，本教程为单机 |
 
-`127.0.0.1` 表示当前机器自己。此处只允许 ECS 本机连接；Mac 按 [SSH 隧道访问 ECS 服务](SSH隧道访问ECS服务.md#nacos-mysql)连接。不要直接改成对公网发布端口。
-
 ### 2.5 验证服务启动
 
 ```bash
@@ -131,15 +128,13 @@ curl -fsS --max-time 5 http://127.0.0.1:8848/nacos/v1/console/health/readiness
 curl -fsS --max-time 5 http://127.0.0.1:8848/nacos/v1/console/server/state
 ```
 
-首次初始化需要时间；连接失败时稍后重试。预期 readiness 返回 `OK`，状态接口中的 `version` 为 `2.5.5`；这两个探活接口在该镜像默认配置中允许匿名访问。容器显示 `Up` 只代表进程还在，不代表服务已经可用。
-
-若反复失败，在 ECS 查看 `docker logs --tail 80 nacos-server` 和 `docker stats --no-stream nacos-server`，按第 6 节排查。分享日志前先检查并遮盖敏感信息。
+预期 readiness 返回 `OK`，状态接口中的 `version` 为 `2.5.5`；这两个探活接口在该镜像默认配置中允许匿名访问。容器显示 `Up` 只代表进程还在，不代表服务已经可用。
 
 ## 3. 打开控制台并创建配置
 
 ### 3.1 创建命名空间、配置和应用账号
 
-在控制台用管理员完成以下步骤，使用独立学习资源，不覆盖 hhjava 的业务配置：
+在控制台用管理员完成以下步骤，使用独立学习资源：
 
 1. 打开“命名空间”，创建 **ID 为 `demo-dev`**、显示名为“学习环境”的命名空间；已有相同 ID 时复用。
 2. 打开“配置管理 → 配置列表”，选择该命名空间，新增 Data ID 为 `demo-service-dev.yaml`、Group 为 `demo`、格式为 YAML 的配置：
@@ -159,9 +154,9 @@ curl -fsS --max-time 5 http://127.0.0.1:8848/nacos/v1/console/server/state
 
 ### 4.1 准备依赖
 
-本节在 **Mac 的现有 Spring Boot 学习项目**中操作：项目应已有 `pom.xml`、启动类和 `src/main/resources/application.yml`，能正常启动，且父 POM 已管理兼容的 Spring Cloud 与 Spring Cloud Alibaba 版本。IDE 是集成开发环境，例如 IntelliJ IDEA；POM 是 Maven 项目的依赖与构建配置文件。版本未管理时，先按 [Spring Cloud Alibaba 版本说明](https://sca.aliyun.com/docs/2025.x/overview/version-explain/) 配好对应 BOM（统一依赖版本清单）。已有父 POM 时不要重复添加依赖或更换框架版本。
+项目应已有 `pom.xml`、启动类和 `src/main/resources/application.yml`，能正常启动，且父 POM 已管理兼容的 Spring Cloud 与 Spring Cloud Alibaba 版本。POM 是 Maven 项目的依赖与构建配置文件。
 
-在学习项目 `pom.xml` 的 `<dependencies>` 中添加所需依赖，然后在 IDEA 的 Maven 面板重新加载项目：
+在 `pom.xml` 的 `<dependencies>` 中添加所需依赖，然后在 IDEA 的 Maven 面板重新加载项目：
 
 需要服务注册时使用：
 
@@ -180,8 +175,6 @@ curl -fsS --max-time 5 http://127.0.0.1:8848/nacos/v1/console/server/state
     <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
 </dependency>
 ```
-
-两者职责不同：只引入配置依赖，不等于服务一定会注册。
 
 ### 4.2 在应用中显式导入
 
