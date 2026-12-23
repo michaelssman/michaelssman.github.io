@@ -3,7 +3,7 @@
 
 # 使用流程：发现/选择归档 → 核验主程序与 dSYM → 调用官方 Java 工具 → 保存脱敏结果。
 # --list 和 --check 仅做本地读取/检查；实际上传后仍需网页核对版本和 UUID。
-# Python 语法学习说明见同目录的《Python基础语法学习笔记.md》。
+# Python 语法学习说明见上一级目录的《Python基础语法学习笔记.md》。
 import argparse
 import datetime as dt
 import getpass

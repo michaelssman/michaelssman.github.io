@@ -507,10 +507,9 @@ nav:
     - MAC/systemctl.md
   - README.md
   - python:
+    - python/Python基础语法学习笔记.md
     - Bugly符号表上传工具:
-      - python/Bugly符号表上传工具/Python基础语法学习笔记.md
       - python/Bugly符号表上传工具/README.md
-    - python/用Python读写配置文件.md
 # [Extensions]
 plugins:
   - search:

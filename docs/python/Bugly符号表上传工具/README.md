@@ -70,8 +70,11 @@ python3 "/Users/michael/Desktop/Bugly符号表上传工具/bugly_upload.py" \
 | `--tool` | 指定 Bugly 官方上传工具 ZIP 或 JAR |
 | `--output-dir` | 指定脱敏结果的父目录，默认桌面 |
 
-## 结果判定与凭据
+## 对照源码学习 Python
 
-官方工具退出码为 `0`，并且输出同时包含 `statusCode: 0` 和“上传成功”，脚本才记录工具上传成功。**工具成功仍需网页核验**：到正确的 Bugly App 中确认版本和符号 UUID 与脱敏结果一致；不能只看进程退出码或网页版本名称。
+先看[Python 基础语法学习笔记](../Python基础语法学习笔记.md)，再按下面的顺序读 `bugly_upload.py`。只读源码即可，不需要执行上传。
 
-App ID、App Key 仅在运行时输入，不永久保存，不写入结果或配置文件。官方 Java 工具通过命令行参数接收凭据，因此工具运行期间，本机有相应权限的进程可能查到这些参数。不要把 Key 贴进聊天或终端命令，也不要保存包含原始参数的进程输出。
+1. `main()` 解析命令行，分出列举、核验与上传流程。对照[命令行参数](../Python基础语法学习笔记.md#cli)。
+2. `discover_archives()` 遍历目录，`read_archive()` 读取归档信息，`Archive` 保存结果。对照[循环](../Python基础语法学习笔记.md#loops)和[数据类](../Python基础语法学习笔记.md#classes)。
+3. `parse_selection()` 解析选择范围，`uuid_set()` 提取标识。对照[正则表达式](../Python基础语法学习笔记.md#data)。
+4. `upload_selected()` 里的 `save_report()` 读取外层变量，`upload_one()` 管理上传子进程及清理。对照[闭包](../Python基础语法学习笔记.md#functions)和[异常处理](../Python基础语法学习笔记.md#errors)。
