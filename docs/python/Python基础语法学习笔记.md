@@ -521,24 +521,6 @@ finally:
 
 `class UserError(Exception)` 表示继承内置的异常类。`from None` 不展示底层异常链，但仍会抛出新的异常。单独的 `raise` 会把当前捕获的异常继续抛出。
 
-### 3. `with ... as ...`：谁负责关闭文件？
-
-```python
-from tempfile import TemporaryDirectory
-from pathlib import Path
-
-with TemporaryDirectory() as folder:
-    path = Path(folder) / "note.txt"
-    with path.open("w", encoding="utf-8") as output:
-        output.write("春天")
-    print(output.closed)                   # True
-    print(path.read_text(encoding="utf-8"))  # 春天
-
-print(path.exists())  # False
-```
-
-看两次缩进退回的位置。离开内层 `with` 时，文件已关闭，但还能重新读取；离开外层 `with` 时，临时目录连同文件一起清理。这就是**上下文管理**：退出 `with` 时执行对象约定的收尾操作，包括因异常退出时。`"r"` 读文本，`"rb"` 读原始字节，`"w"` 会清空已有文件再写入。本例只在新建的临时目录里练习。
-
 <a id="library"></a>
 
 ## 标准库选读：路径、环境变量、编码与文件操作

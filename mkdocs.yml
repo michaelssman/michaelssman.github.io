@@ -510,6 +510,7 @@ nav:
     - python/Python基础语法学习笔记.md
     - Bugly符号表上传工具:
       - python/Bugly符号表上传工具/README.md
+    - python/文件管理.md
 # [Extensions]
 plugins:
   - search:
