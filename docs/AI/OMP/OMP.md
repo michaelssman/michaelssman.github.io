@@ -134,7 +134,7 @@ task:
 workspace:
   additionalDirectories:
     - /Users/michael/Documents/java_demo
-    - /Users/michael/Documents/flutter_demo
+    - /Users/michael/Documents/flutter_workspace
 ```
 
 - 最多同时运行 3 个子 Agent，子 Agent 不再派工。

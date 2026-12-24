@@ -29,7 +29,7 @@ Session（会话，例如 default）
 │  │  ├─ Pane（面板，运行 Codex）
 │  │  └─ Pane（面板，运行测试）
 │  └─ Tab（标签，例如查看代码）
-└─ Workspace（项目，例如 flutter_demo）
+└─ Workspace（项目，例如 flutter_workspace）
 ```
 
 ## 2. 安装、备份与启动
@@ -205,7 +205,7 @@ herdr workspace list
 
 ```bash
 herdr workspace create --cwd "/Users/michael/Documents/java_demo" --label "java_demo"
-herdr workspace create --cwd "/Users/michael/Documents/flutter_demo" --label "flutter_demo"
+herdr workspace create --cwd "/Users/michael/Documents/flutter_workspace" --label "flutter_workspace"
 ```
 
 ### 4.2 单独的命名会话

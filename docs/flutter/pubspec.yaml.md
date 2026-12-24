@@ -33,9 +33,9 @@ dependencies:
   # dio: 4.0.1 指定4.0.1
   # dio: any 任意版本
   # dio: '>3.0.1' 大于3.0.1（不包含3.0.1）注意：需要加引号
-  # 本地的包package
-  flutter_package:
-    path: ../flutter_package
+  # 本地包路径以当前 pubspec.yaml 所在目录为准，此例中宿主位于 apps/<应用名>/
+  hh_core:
+    path: ../../packages/hh_core
 
 dependency_overrides: #依赖覆盖
   win32: ^5.7.1 #覆盖shared_preferences

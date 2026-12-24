@@ -38,7 +38,7 @@ source "$HOME/.zshrc"
 
 ```bash
 cd "/Users/michael/Documents/java_demo"
-cd "/Users/michael/Documents/flutter_demo"
+cd "/Users/michael/Documents/flutter_workspace"
 ```
 
 之后可以用目录关键词跳转：
@@ -52,7 +52,7 @@ z java_demo
 | 命令 | 作用 |
 | --- | --- |
 | `z java_demo` | 进入匹配的 Java 项目目录 |
-| `z flutter_demo` | 进入匹配的 Flutter 项目目录 |
+| `z flutter_workspace` | 进入匹配的 Flutter 项目目录 |
 | `zi` | 打开已记录目录的交互搜索列表 |
 | `zoxide query java_demo` | 查看匹配路径，不切换当前目录 |
 | `pwd` | 查看当前目录 |
@@ -63,7 +63,7 @@ z java_demo
 
 ```bash
 zoxide add "/Users/michael/Documents/java_demo"
-zoxide add "/Users/michael/Documents/flutter_demo"
+zoxide add "/Users/michael/Documents/flutter_workspace"
 zoxide add "/Users/michael/Documents/michaelssman.github.io"
 ```
 

@@ -41,7 +41,7 @@ app-management/
     └── acceptance-status.md
 ```
 
-全新安装时，将压缩包解压到自己的 `Documents` 目录，与 `java_demo`、`flutter_demo` 相邻。以下配置中的 `/Users/michael/Documents` 是本机示例，换电脑时替换为实际绝对路径；不要在 TOML 路径值中直接写 `$HOME`。
+全新安装时，将压缩包解压到自己的 `Documents` 目录，与 `java_demo`、`flutter_workspace` 相邻。以下配置中的 `/Users/michael/Documents` 是本机示例，换电脑时替换为实际绝对路径；不要在 TOML 路径值中直接写 `$HOME`。
 
 ### 2.2 配置并发与项目范围
 
@@ -54,7 +54,7 @@ sandbox_mode = "workspace-write"
 [sandbox_workspace_write]
 writable_roots = [
   "/Users/michael/Documents/java_demo",
-  "/Users/michael/Documents/flutter_demo",
+  "/Users/michael/Documents/flutter_workspace",
 ]
 
 [agents]
