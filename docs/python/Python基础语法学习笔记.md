@@ -1,15 +1,9 @@
 # Python 基础语法学习笔记
 
-学会读 `print(text[:-2])`，只需要三个知识点：`text` 是变量，`[:-2]` 取出除最后两个元素外的部分，`print(...)` 把结果显示出来。例如 `text` 是 `"春夏秋冬"` 时，这一行会打印“春夏”。
-
 **第一遍**先读一至三，弄懂变量、字符串和条件；**第二遍**读四至六，练习把循环和函数拆开，再做[自测](#quiz)。第七至十一节是进阶和标准库，读代码时按需查阅。
 
 | 看到的写法 | 知识点 | 去哪里看 |
 | --- | --- | --- |
-| `=`、`+=`、`print(...)`、`.方法名()` | 变量、类型、调用 | [一、读懂一行代码](#basics) |
-| `[0]`、`[:-2]`、`\n`、`"{}".format(...)` | 索引、切片、转义、格式化 | [二、字符串](#strings) |
-| `if`、`not`、`or`、`is not None`、`x if ... else y` | 比较、真假、分支 | [三、条件判断](#conditions) |
-| `[]`、`()`、`{}`、`**`、`.items()` | 列表、元组、集合、字典、解包 | [四、容器](#containers) |
 | `for ... in`、`range`、`enumerate`、`any`、`all`、`join` | 循环、推导式、生成器 | [五、逐项处理](#loops) |
 | `def`、`return`、`lambda`、`sorted`、`import`、`__name__` | 函数、排序、模块、入口 | [六、函数和模块](#functions) |
 | `class`、`self`、`@dataclass`、`Optional` | 对象、字段、类型提示 | [七、类与对象](#classes) |
@@ -18,7 +12,7 @@
 | `json`、`datetime`、`re` | 结构化数据、日期、正则表达式 | [十、处理数据](#data) |
 | `argparse`、`subprocess` | 解析命令行参数、运行外部程序 | [十一、命令行](#cli) |
 
-示例里 `#` 后面的文字是注释。写在 `print` 右边的注释表示预期结果，建议先猜输出，再运行验证。
+示例里 `#` 后面的文字是注释。
 
 <a id="basics"></a>
 
@@ -70,11 +64,11 @@ print("共" + str(count) + "本")  # 共5本
 word = "hello"
 print(len(word))                 # 5
 print(word.upper())              # HELLO
-print(word.upper().endswith("O"))  # True
+print(word.upper().endswith("O"))  # True。连续调用叫作**方法链**，从左往右读：先得到 `"HELLO"`，再判断它是否以 `"O"` 结尾。
 print(word)                      # hello
 ```
 
-`len(word)` 调用 Python 自带的函数，取得字符串的长度；`word.upper()` 是调用字符串的方法。`word.upper` 没有括号，只取得方法本身，并没有执行。连续调用叫作**方法链**，从左往右读：先得到 `"HELLO"`，再判断它是否以 `"O"` 结尾。`lower()` 的作用与 `upper()` 相反，把字母转成小写。这些方法返回新字符串，原值不变。
+这些方法返回新字符串，原值不变。
 
 <a id="strings"></a>
 
@@ -97,7 +91,9 @@ print(text[:-2])   # 春夏
 | 从左数 | 0 | 1 | 2 | 3 |
 | 从右数 | -4 | -3 | -2 | -1 |
 
-索引取一个元素，切片取一段，**包含开始位置，不包含结束位置**。`text[:-2]` 省略了起点，所以从头取，到 `-2` 对应的“秋”之前停下。列表和字节串也支持这种写法。
+索引取一个元素，切片取一段，**包含开始位置，不包含结束位置**。
+
+`[:-2]` 取出除最后两个元素外的部分。
 
 ### 2. `\n`、`\r`、`\\` 与 `endswith()`
 
@@ -111,7 +107,7 @@ print(repr(text[:-2]))           # ' 茶 '
 print(repr(text.strip()))        # '茶'
 ```
 
-`repr()` 让你看清首尾空格的边界。`[:-2]` 无条件去掉最后两个字符，`strip()` 则去掉两端的空白。只想去掉行尾时，应该先确定结尾是什么。
+`repr()` 让你看清首尾空格的边界。`[:-2]` 无条件去掉最后两个字符，`strip()` 则去掉两端的空白。
 
 ### 3. `replace()`、`format()` 与相邻字符串
 
@@ -160,7 +156,7 @@ print("结束")
 | `x is None`、`x is not None` | 判断 x 是不是 `None`。`is` 比较对象身份，比较文字或数字的值用 `==` |
 | `"茶" in "红茶"`、`"水" not in "红茶"` | 判断包含与不包含，这两项结果都是 `True` |
 
-### 3. 真假值、`not`、`and` 和 `or`
+### 3. 真假值、`not`、`and`、`or`
 
 `False`、`None`、数字零、空字符串和空容器在条件中都视为假。`"0"` 和 `" "` 有字符，所以视为真。
 
@@ -173,7 +169,7 @@ print("小林" or "访客")   # 小林
 print(0 <= 3 and 3 <= 5)  # True
 ```
 
-`not` 把真假取反。`and` 遇到假值就停止，`or` 遇到真值就停止，这叫**短路**。例如 `items = []` 时，`if items and items[0] == "茶":` 不会访问不存在的第一个元素。如果没遇到让它们停止的值，就返回最后一项。它们返回选中的值，不一定是布尔值。例如 `0 or 10` 得到 10；如果 0 也是合法输入，就不能用这种写法表示“仅当没有值才用默认值”。
+`not` 把真假取反。`and` 遇到假值就停止，`or` 遇到真值就停止，这叫**短路**。例如 `items = []` 时，`if items and items[0] == "茶":` 不会访问不存在的第一个元素。如果没遇到让它们停止的值，就返回最后一项。
 
 ### 4. 条件表达式：`满足时的值 if 条件 else 不满足时的值`
 
@@ -183,7 +179,7 @@ shown = price if price is not None else "价格未知"
 print(shown)  # 0
 ```
 
-先看中间的条件。这里 `0` 不是 `None`，所以取左边的 `price`。换成 `price = None` 再试，结果是“价格未知”。
+先看中间的条件。这里 `0` 不是 `None`，所以取左边的 `price`。
 
 <a id="containers"></a>
 
@@ -212,7 +208,7 @@ b.extend(["水", "奶"])
 print(b)  # ['茶', '水', '奶']
 ```
 
-两个方法都会修改原列表，返回值都是 `None`，所以不写 `a = a.append(...)`。
+两个方法都会修改原列表，返回值都是 `None`。
 
 ### 3. 字典：`[键]`、`get()` 和 `**` 展开
 
@@ -228,7 +224,8 @@ print(sale["茶"], prices["茶"])  # 1 3
 ```
 
 - `prices["奶"] = 5` 在键不存在时新增，已存在时改值。直接读取不存在的键会抛出 `KeyError`。`get(键, 默认值)` 只在**键不存在**时返回默认值，不会把该键写入字典。
-- 对字典使用 `in` 检查的是键。`{**prices, "茶": 1}` 先把原字典的键值对展开到新字典，再用后写的值覆盖同名键。两个字典独立，但嵌套的列表等对象仍可能共享，这叫浅拷贝。
+- 对字典使用 `in` 检查的是键。
+- `{**prices, "茶": 1}` 先把原字典的键值对展开到新字典，再用后写的值覆盖同名键。两个字典独立，但嵌套的列表等对象仍可能共享，这叫浅拷贝。
 
 ### 4. 解包赋值：`a, b = 一对值`
 
@@ -298,7 +295,7 @@ for name, price in prices.items():
 print("，".join(parts))  # 茶=3，水=2
 ```
 
-`items()` 每次给出一对键和值。第一轮得到 `"茶"` 和 `"3"`，第二轮得到 `"水"` 和 `"2"`。最后用中文逗号把两段文字连接起来。`join` 要求每一项都是字符串，`"".join(...)` 表示中间不加分隔符。
+`items()` 每次给出一对键和值。第一轮得到 `"茶"` 和 `"3"`，第二轮得到 `"水"` 和 `"2"`。
 
 也可以不显式创建 `parts` 列表：
 
@@ -336,9 +333,15 @@ print(list(stream))  # []
 
 从 `for` 开始读：逐项取名字，末尾的 `if` 筛掉去除空白后为空的项，最左边的表达式决定留下什么。`[...]` 立即收集成列表，`{...}` 在这里收集成集合并去重；`(...)` 按需产生结果。第一次 `list(stream)` 已经取完所有项，第二次不会自动从头开始。
 
+实际开发中如何选择：
+
+- 需要保存结果、重复使用、按下标访问，使用列表推导式。
+- 需要去重、判断元素是否存在，使用集合推导式。
+- 数据量很大，只需要遍历一次，使用生成器表达式。
+
 <a id="functions"></a>
 
-## 函数和模块：定义不等于执行
+## 函数和模块
 
 ### 1. `def` 定义，`()` 调用，`return` 返回
 
@@ -352,7 +355,6 @@ print(greet("小林"))                 # 你好，小林。
 print(greet("小林", excited=True))   # 你好，小林！
 ```
 
-- `name` 和 `excited` 是形参。定义时的 `excited=False` 给出默认值；调用时的 `excited=True` 是按参数名传值。`"小林"` 按位置传给第一个参数。
 - `return` 结束这次函数调用，把结果交给调用者；`print` 才把结果显示出来。不写 `return` 且正常执行到末尾，函数返回 `None`。
 - 默认值在定义函数时计算一次。需要每次调用都得到新列表时，用 `None` 作默认值，再在函数里创建 `[]`，不要把同一个空列表当默认参数反复使用。
 - `return name, count` 会把两个值组成元组，调用者可写 `name, count = summarize()` 解包接收。
@@ -369,8 +371,6 @@ def welcome(name):
 
 print(welcome(""))  # 欢迎，访客
 ```
-
-先进入 `welcome`，定义内部函数 `display`，再调用它。`display` 是外层函数里的局部名字，不能直接在外部用这个名字调用它。
 
 如果内部函数用到了外层的变量，即使外层调用已经结束，它也能记住这些值。这叫**闭包**。
 
@@ -394,7 +394,74 @@ ordered = sorted(rows, key=lambda item: item[1], reverse=True)
 print(ordered)  # [('小雨', 95), ('小安', 90), ('小林', 80)]
 ```
 
-`sorted` 返回新列表，不改变 `rows`。`key` 接收提取排序依据的函数，`lambda item: item[1]` 就是“给我一项，我返回第二个元素”。`reverse=True` 从大到小排。如果按 `(分数, 姓名)` 这样的元组排序，先比分数，相同再比姓名。
+`sorted` 返回新列表，不改变 `rows`。`key` 接收提取排序依据的函数。
+
+### lambda 匿名函数
+
+lambda 参数: 表达式
+
+拆开理解：
+
+lambda item: item[1]
+
+| 部分    | 含义                       |
+| ------- | -------------------------- |
+| lambda  | 定义匿名函数的关键字       |
+| item    | 函数接收的参数             |
+| :       | 分隔参数与表达式           |
+| item[1] | 取出第二个元素，并自动返回 |
+
+lambda 会自动返回表达式的计算结果，无需编写 return。
+
+**再举几个简单的例子**
+
+#### 数字乘以 2
+
+普通函数：
+
+```python
+def double(x):
+    return x * 2
+
+print(double(5))  # 10
+```
+
+匿名函数：
+
+```python
+double = lambda x: x * 2
+
+print(double(5))  # 10
+```
+
+#### 两个数字相加
+
+普通函数：
+
+```python
+def add(a, b):
+    return a + b
+
+print(add(3, 5))  # 8
+```
+
+匿名函数：
+
+```python
+add = lambda a, b: a + b
+
+print(add(3, 5))  # 8
+```
+
+#### 获取学生成绩
+
+```python
+get_score = lambda item: item[1]
+
+print(get_score(("小林", 80)))  # 80
+```
+
+上面将匿名函数赋值给变量是为了方便理解。实际开发中，需要命名和重复使用的函数通常使用 def。
 
 ### 4. `import`、`from ... import ...` 与程序入口
 
@@ -414,6 +481,241 @@ if __name__ == "__main__":
 - `main` 是约定俗成的函数名，不会因为叫这个名字就自动执行。直接运行文件时，`__name__` 是 `"__main__"`，判断成立，才执行缩进的 `main()`。导入该文件时，顶层代码仍会执行，但这个分支不会进入。
 - 文件第一行有时写 `#!/usr/bin/env python3`。在 macOS 或 Linux 上直接执行可执行脚本时，它告诉系统用哪个解释器；Python 本身把它视为注释。
 - `import datetime as dt` 给模块取别名；`dt.datetime.now()` 里的第一个 `dt` 是模块，第二个 `datetime` 是其中的类。
+
+### `__name__`
+
+`__name__`是 Python 自动设置的一个特殊变量，表示当前模块的名称。
+
+它的值取决于当前文件是如何运行的。
+
+| 运行方式                  | __name__ 的值             |
+| ------------------------- | ------------------------- |
+| 直接运行 python3 demo.py  | `__main__`                |
+| 其他文件执行 import demo  | `demo`                    |
+| 其他文件执行 import utils | `utils`（在 utils.py 中） |
+
+你不需要自己定义这个变量，Python 会自动赋值。
+
+### `__main__`
+
+`__main__`是一个具有特殊含义的字符串。
+
+当你直接运行某个 Python 文件时，Python 会自动将该文件的 `__name__` 设置为 `__main__`。
+
+假设创建一个文件 demo.py。
+
+```python
+print(__name__)
+```
+
+在终端执行：
+
+python3 demo.py
+
+输出：`__main__`
+
+无论这个文件叫 demo.py、test.py，还是 bugly_upload.py，直接运行时，`__name__ `的值都是 "`__main__`"。
+
+### 理解 if name == "main"
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+拆开理解：
+
+| 部分         | 含义                          |
+| ------------ | ----------------------------- |
+| `__name__`   | Python 自动设置的当前模块名称 |
+| ==           | 判断两个值是否相等            |
+| "`__main__`" | 表示程序入口模块的特殊字符串  |
+| :            | 接下来是条件成立时执行的代码  |
+| main()       | 调用之前定义的函数            |
+
+翻译成中文就是：
+
+> 如果当前文件是程序的运行入口，就调用 main() 函数。
+
+#### 为什么需要这个判断？
+
+通过两个 Python 文件来理解最直观。
+
+假设有以下两个文件。
+
+python_demo/
+├── demo.py
+└── test.py
+
+##### 场景一：直接运行 demo.py
+
+demo.py
+
+```python
+print("当前模块名称：", __name__)
+
+def main():
+    print("执行 main 函数")
+
+if __name__ == "__main__":
+    main()
+```
+
+在终端执行：
+
+```sh
+python3 demo.py
+```
+
+输出：
+
+> 当前模块名称： `__main__`
+> 执行 main 函数
+
+此时条件判断相当于：
+
+```python
+if "__main__" == "__main__":
+    main()
+```
+
+条件成立，因此执行 main()。
+
+##### 场景二：通过其他文件导入 demo.py
+
+test.py
+
+```python
+import demo
+
+print("执行 test.py")
+```
+
+在终端执行：
+
+```sh
+python3 test.py
+```
+
+输出：
+
+> 当前模块名称： demo
+> 执行 test.py
+
+此时 demo.py 中的条件判断相当于：
+
+```python
+if "demo" == "__main__":
+    main()
+```
+
+条件不成立，因此跳过 main()。
+
+注意，demo.py 最上面的 print() 仍然执行了，因为首次导入模块时，Python 会执行模块顶层的代码。
+
+##### 场景三：导入之后主动调用函数
+
+test.py
+
+```python
+import demo
+
+demo.main()
+```
+
+输出：
+
+> 当前模块名称： demo
+> 执行 main 函数
+
+虽然导入时没有自动调用 main()，但是可以根据需要手动调用。
+
+#### 如果不写这个判断，会发生什么？
+
+假设你编写了一个上传 Bugly 符号表的工具。
+
+bugly_upload.py
+
+```python
+def upload():
+    print("开始上传符号表")
+
+def main():
+    upload()
+
+main()
+```
+
+另外一个文件想复用其中的函数。
+
+test.py
+
+```python
+import bugly_upload
+```
+
+仅仅执行导入，就会输出：
+
+> 开始上传符号表
+
+因为 Python 在导入模块时执行了最下面的 main()。
+
+为了避免意外触发上传操作，可以这样写：
+
+```python
+def upload():
+    print("开始上传符号表")
+
+def main():
+    upload()
+
+if __name__ == "__main__":
+    main()
+```
+
+这样就可以安全地导入模块，再根据需要调用函数。
+
+#### main() 是 Python 规定的函数名吗？
+
+不是。
+
+Python 中的 main 只是约定俗成的函数名称，你完全可以换成其他名称。
+
+```python
+def start():
+    print("程序启动")
+
+if __name__ == "__main__":
+    start()
+```
+
+也可以不定义函数，直接执行代码。
+
+```python
+if __name__ == "__main__":
+    print("程序启动")
+```
+
+两种写法都可以正常运行。
+
+#### 最后记住这三个概念
+
+| 写法         | 含义                            |
+| ------------ | ------------------------------- |
+| `__name__`   | Python 自动设置的变量           |
+| "`__main__`" | Python 用于标识程序入口的字符串 |
+| main()       | 程序员自己定义并调用的函数      |
+
+以后看到：
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+直接理解为一句话：
+
+直接运行这个文件时启动程序，其他文件导入它时不自动启动程序。
 
 <a id="quiz"></a>
 
@@ -444,8 +746,6 @@ print("、".join(name for name in names if name in points))
 
 ## 类与对象：`class`、`self` 和类型提示
 
-**类**描述一种对象的结构；**对象**是实际创建出来的一份数据；属性通过 `对象.属性` 读取。
-
 ```python
 from dataclasses import dataclass
 from typing import Optional
@@ -462,9 +762,9 @@ book = Book('春天', '小林')
 print(book.name, book.label())  # 春天 春天
 ```
 
-`@dataclass(...)` 是**装饰器**，自动生成初始化、相等比较等方法。`frozen=True` 禁止普通赋值修改字段，例如 `book.name = '其他'` 会报错；它不代表字段内部可能包含的列表、字典也全部被冻结。
+`@dataclass(...)` 是**装饰器**，自动生成初始化、相等比较等方法。`frozen=True` 禁止普通赋值修改字段，例如 `book.name = '其他'` 会报错。
 
-`self` 是当前对象；调用 `book.label()` 时，Python 自动将 `book` 传给 `self`。`name: str` 是类型提示，帮助阅读和检查，不是赋值，也不会自动进行运行时类型校验。`Optional[str]` 表示允许字符串或 `None`，`= None` 才表示构造对象时可以省略该参数。参见 [数据类](https://docs.python.org/zh-cn/3/library/dataclasses.html)和[类型提示](https://docs.python.org/zh-cn/3/library/typing.html#typing.Optional)。
+`self` 是当前对象；调用 `book.label()` 时，Python 自动将 `book` 传给 `self`。`name: str` 是类型提示，帮助阅读和检查，不会自动进行运行时类型校验。`Optional[str]` 表示允许字符串或 `None`，`= None` 才表示构造对象时可以省略该参数。参见 [数据类](https://docs.python.org/zh-cn/3/library/dataclasses.html)和[类型提示](https://docs.python.org/zh-cn/3/library/typing.html#typing.Optional)。
 
 <a id="errors"></a>
 
@@ -491,7 +791,7 @@ finally:
 检查结束
 ```
 
-`try` 里放可能出错的操作。`raise` 主动抛出异常，后面的“年龄有效”被跳过。`except` 捕获括号中任一种异常及其子类，`as error` 给异常对象起名。`finally` 负责收尾。把 `age` 改成 18，观察哪些行变了、哪一行仍会出现。
+`try` 里放可能出错的操作。`raise` 主动抛出异常，后面的“年龄有效”被跳过。`except` 捕获括号中任一种异常及其子类，`as error` 给异常对象起名。`finally` 负责收尾。
 
 - `except FileExistsError:` 下若只有 `pass`，表示捕获“文件已存在”后不做额外处理。`pass` 本身只是一条空语句。
 - `type(error) is ValueError` 只匹配精确类型；`isinstance(error, ValueError)` 也匹配子类。例如解码错误 `UnicodeDecodeError` 就属于 `ValueError` 的子类。不要直接输出可能包含隐私的异常原文。
@@ -616,7 +916,7 @@ de00
 
 ### 5. 八进制 `0o700` 与权限
 
-`0o` 是八进制前缀，第二个字符是小写字母 o。以 macOS 和 Linux 的目录权限为例：
+`0o` 是八进制前缀，第二个字符是小写字母 o。
 
 - `os.umask(0o077)` 设置当前进程新建文件、目录时默认要去掉的权限，不修改已有文件。
 - `path.mkdir(parents=True, exist_ok=True, mode=0o700)` 表示需要时创建父目录，允许目标目录已存在。`mode` 指定新建目标目录的权限，不重设已有目录。
