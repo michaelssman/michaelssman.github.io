@@ -105,7 +105,28 @@ git push <远程主机名> <分支名>
 如果需求分支尚未设置上游，第一次推送时使用 `git push -u` 建立跟踪关系。
 
 ```shell
-git push -u origin "$NEW_BRANCH"
+git push -u origin HEAD
+```
+
+### 参数说明
+
+| 参数     | 含义                                              |
+| -------- | ------------------------------------------------- |
+| git push | 将本地提交推送到远程仓库                          |
+| -u       | 设置上游分支，后续可以直接使用 git push、git pull |
+| origin   | 远程仓库名称                                      |
+| HEAD     | 当前所在分支的最新提交                            |
+
+假设当前所在分支是 feature/refactor2-submit，执行：
+
+```sh
+git push -u origin HEAD
+```
+
+等同于：
+
+```sh
+git push -u origin feature/refactor2-submit
 ```
 
 ## fetch
