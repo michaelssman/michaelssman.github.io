@@ -24,6 +24,35 @@
 
 ## 多 Agent 并行开发
 
+### 同一分支并行验收、提交和修复 { #parallel-worktrees }
+
+**保留正在验收的工作区，每个新任务单独建工作区、分支和 Codex 会话。**
+
+以目标分支 `integration` 为例，实际使用时换成自己的分支名。
+
+| 工作区 | 本地分支 | 任务 |
+| --- | --- | --- |
+| 原工作区 | `integration` | 继续验收，期间不拉取、不切分支 |
+| 提交核对 | `feature/submit` | 核对待提交改动，验收通过后提交推送 |
+| 问题处理 | `feature/fix` | 独立复现、修复和验证问题 |
+
+#### 1. 建立两个子工作区
+
+右键原工作区，分别创建两个子工作区。两次 **Branch from** 都选 `origin/integration`，在 **Advanced → Branch name** 填上表中不同的任务分支，分别打开 Codex CLI。若要求起点完全一致，两次选同一个提交 SHA。
+
+**Parent workspace** 只控制侧栏层级。点击原工作区的子工作区数量即可展开或折叠。[Orca 工作区](https://orca.dev/docs/model/worktrees)
+
+也可以在原工作区的 Shell 中执行以下命令，创建后用 `git worktree list` 核对目录、分支和起始提交。[Orca CLI](https://orca.dev/docs/cli/reference#worktrees)
+
+```bash
+git fetch origin
+orca worktree create --name submit --parent-worktree active \
+  --base-branch origin/integration --branch feature/submit --agent codex --surface terminal
+orca worktree create --name fix --parent-worktree active \
+  --base-branch origin/integration --branch feature/fix --agent codex --surface terminal
+git worktree list
+```
+
 ### 同一个问题，比较多个方案
 
 按上面的流程创建三个 Git 工作区，选择**相同的起始提交、不同的新分支**，分别启动 Claude Code、Codex、Cursor CLI。三个终端输入相同任务，例如：
