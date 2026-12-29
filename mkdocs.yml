@@ -284,6 +284,7 @@ nav:
       - flutter/异步和多线程/异步Future.md
       - flutter/异步和多线程/异步和多线程.md
       - flutter/异步和多线程/async和await.md
+    - flutter/本机加密与换机迁移.md
   - 数据结构与算法:
     - 数据结构:
       - 数据结构与算法/数据结构/数据结构.md
