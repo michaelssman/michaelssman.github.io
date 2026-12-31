@@ -22,6 +22,23 @@
 
 **你现在如果是要打开电脑上的某个代码项目，先点左边“添加项目”；之后想在这个项目里开新的任务，再点右边“新工作区”。**
 
+### 小木记账
+
+项目管理
+
+```sh
+orca repo add \
+  --path "/Users/michael/Documents/app-management" \
+  --kind folder
+```
+
+Java 后端
+
+```sh
+orca repo add \
+  --path "/Users/michael/Documents/java_demo"
+```
+
 ## 多 Agent 并行开发
 
 ### 同一分支并行验收、提交和修复 { #parallel-worktrees }
@@ -191,10 +208,10 @@ orca worktree show \
 
 ## 删除工作区（Worktree）
 
-先确认目标工作区的改动已保存到其他位置或提交。删除会终止其中的会话，建议在同一仓库的其他工作区执行。将 `path:` 后的示例路径替换为目标绝对路径。
+先确认目标工作区的改动已保存到其他位置或提交。删除会终止其中的会话，建议在同一仓库的其他工作区执行。
 
 ```bash
-orca worktree rm --worktree "path:/path/to/invoice" --delete-branch
+orca worktree rm --worktree "path:目标绝对路径" --delete-branch
 ```
 
 `--delete-branch` 仅在 Orca 确认分支已合并时删除本地分支。要保留分支，省略该参数。执行后用 `git worktree list` 核对工作区，用 `git branch --list invoice` 核对示例分支。
