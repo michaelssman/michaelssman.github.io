@@ -1,5 +1,17 @@
 # MkDocs 维护与提交规范
 
+## 多台电脑同步
+
+每份克隆的 Git 配置独立保存。已有仓库先在本地 `main` 分支执行 `git pull --ff-only origin main` 获取脚本，再从仓库根目录运行一次。
+
+```sh
+sh scripts/setup-git-fetch.sh
+```
+
+输出包含 `^refs/heads/gh-pages` 即已生效。[脚本](scripts/setup-git-fetch.sh) 可重复运行，只让本仓库的默认拉取跳过网站发布分支，保留其他抓取规则。远端部署照常进行，已有的 `origin/gh-pages` 可能仍显示旧版本。
+
+## 导航与提交
+
 只修改正文时无需提前运行导航同步。
 
 - 仅修改站点源码、脚本、依赖或构建行为时，读取 `~/.codex/personal-rules/engineering.md`，并同步相关站点说明；正文编辑和普通导航条目维护不加载工程分册。
